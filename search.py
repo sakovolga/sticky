@@ -51,7 +51,9 @@ def add_to_dictionary(raw_word, translation=None):
         return {"status": "not_found", "word": word}
     except words.LookupUnavailable:
         return {"status": "unavailable", "word": word}
-    card["translation"] = (translation or "").strip() or None
+    typed = (translation or "").strip()
+    if typed:                                  # a hand-typed translation wins over Claude's
+        card["translation"] = typed
     try:
         db.add_word(card)
     except db.DuplicateWord:

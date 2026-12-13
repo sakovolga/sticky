@@ -7,7 +7,7 @@
   <form hx-post="/add" hx-target="#results">
     <input type="hidden" name="word" value="{{ card.word }}">
     <input class="search tr-input" type="text" name="translation" placeholder="Translation (optional)"
-           maxlength="200" autocomplete="off">
+           value="{{ card.translation or '' }}" maxlength="200" autocomplete="off">
     <button class="btn" type="submit">Add to my dictionary</button>
   </form>
 
