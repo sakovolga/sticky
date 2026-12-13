@@ -1,0 +1,26 @@
+{% if saved %}
+  <p class="label">In your dictionary</p>
+  {% set card = saved %}
+  {% include "_card.html" %}
+  <a class="open" href="/word/{{ saved.word|urlencode }}">Open word page &rarr;</a>
+{% endif %}
+
+{% if matches %}
+  <ul class="cards">
+    {% for w in matches %}
+      <li class="sticky {{ w.word|color }}">
+        <a href="/word/{{ w.word|urlencode }}">
+          <b>{{ w.word }}</b>
+            {% if w.translation %}<span class="tr">{{ w.translation }}</span>{% endif %}
+          {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if query and not saved %}
+  <button class="btn" type="button" hx-get="/lookup?q={{ query|urlencode }}" hx-target="#results">
+    Look up "{{ query }}" online
+  </button>
+{% endif %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+  <!-- Typing = live local search. Enter = online lookup (form submit). -->
+  <form hx-get="/lookup" hx-target="#results">
+    <input class="search" type="text" name="q" placeholder="Search or add a word..."
+           autofocus autocomplete="off" autocapitalize="none" spellcheck="false"
+           enterkeyhint="search"
+           hx-get="/search" hx-trigger="input changed delay:300ms" hx-target="#results">
+  </form>
+  <div id="results"></div>
+  <p class="hint" id="total">Words in your dictionary: {{ total }}</p>
+{% endblock %}

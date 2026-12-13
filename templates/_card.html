@@ -1,0 +1,12 @@
+<article class="sticky card {{ card.word|color }}">
+  <h3>{{ card.word }}{% if card.phonetic %} <small>{{ card.phonetic }}</small>{% endif %}</h3>
+  {% if card.translation %}<p class="translation">{{ card.translation }}</p>{% endif %}
+  {% for m in card.meanings %}
+    <div class="meaning">
+      {% if m.part_of_speech %}<em>{{ m.part_of_speech }}</em>{% endif %}
+      <p>{{ m.definition }}</p>
+      {% if m.example %}<p class="example">“{{ m.example }}”</p>{% endif %}
+      {% if m.synonyms %}<p class="syn">Synonyms: {{ m.synonyms|join(", ") }}</p>{% endif %}
+    </div>
+  {% endfor %}
+</article>

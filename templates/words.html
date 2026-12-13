@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}All words - Sticky{% endblock %}
+{% block content %}
+  <h2>All words ({{ words|length }})</h2>
+  {% if words %}
+    <ul class="cards">
+      {% for w in words %}
+        <li class="sticky {{ w.word|color }}">
+          <a href="/word/{{ w.word|urlencode }}">
+            <b>{{ w.word }}</b>
+            {% if w.translation %}<span class="tr">{{ w.translation }}</span>{% endif %}
+            {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="hint">Your dictionary is empty.</p>
+  {% endif %}
+{% endblock %}

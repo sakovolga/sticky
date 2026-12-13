@@ -1,0 +1,38 @@
+{% set status = result.status %}
+
+{% if status == "preview" %}
+  <p class="label">Preview, not saved yet</p>
+  {% set card = result.card %}
+  {% include "_card.html" %}
+  <form hx-post="/add" hx-target="#results">
+    <input type="hidden" name="word" value="{{ card.word }}">
+    <input class="search tr-input" type="text" name="translation" placeholder="Translation (optional)"
+           maxlength="200" autocomplete="off">
+    <button class="btn" type="submit">Add to my dictionary</button>
+  </form>
+
+{% elif status == "saved" %}
+  <p class="label">Already in your dictionary</p>
+  {% set card = result.card %}
+  {% include "_card.html" %}
+  <a class="open" href="/word/{{ card.word|urlencode }}">Open word page &rarr;</a>
+
+{% elif status == "added" %}
+  <p class="label ok">Added to your dictionary ✓</p>
+  {% set card = result.card %}
+  {% include "_card.html" %}
+  <a class="open" href="/word/{{ card.word|urlencode }}">Open word page &rarr;</a>
+  <p class="hint" id="total" hx-swap-oob="true">Words in your dictionary: {{ result.total }}</p>
+
+{% elif status == "duplicate" %}
+  <p class="msg">"{{ result.card.word }}" is already in your dictionary.</p>
+  {% set card = result.card %}
+  {% include "_card.html" %}
+  <a class="open" href="/word/{{ card.word|urlencode }}">Open word page &rarr;</a>
+
+{% elif status == "not_found" %}
+  <p class="msg">"{{ result.word }}" was not found in the online dictionaries. Check the spelling.</p>
+
+{% elif status == "unavailable" %}
+  <p class="msg">The online dictionary is not available right now. Try again in a minute.</p>
+{% endif %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ card.word }} - Sticky{% endblock %}
+{% block content %}
+  <p><a href="/words" class="back">&larr; All words</a></p>
+  <div class="big">
+    {% include "_card.html" %}
+  </div>
+  <div class="actions">
+    <a class="btn" href="/word/{{ card.word|urlencode }}/edit">Edit</a>
+    <a class="btn danger" href="/word/{{ card.word|urlencode }}/delete">Delete</a>
+  </div>
+{% endblock %}

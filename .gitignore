@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+sticky.db
+venv/
+.venv/
+.idea/

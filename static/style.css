@@ -1,0 +1,65 @@
+:root { --page: #fffdf0; --ink: #333; --muted: #999; --accent: #f5d84a; }
+
+body { font-family: system-ui, sans-serif; background: var(--page); color: var(--ink); margin: 0; }
+a { color: inherit; }
+.top { padding: 16px; display: flex; align-items: baseline; gap: 10px; }
+.logo { font-size: 1.6rem; font-weight: 700; text-decoration: none; }
+.slogan { color: var(--muted); font-size: 0.9rem; }
+.nav { margin-left: auto; }
+main { padding: 0 16px 32px; max-width: 600px; margin: 0 auto; }
+
+.search { width: 100%; box-sizing: border-box; padding: 14px; font-size: 1.1rem;
+          border: 2px solid var(--accent); border-radius: 10px; background: #fff; }
+.hint { color: var(--muted); font-size: 0.9rem; }
+.back, .open { display: inline-block; margin: 6px 0; color: #8a6d00; text-decoration: none; }
+
+/* ---- stickies: colored note, rounded bottom-right corner ---- */
+.sticky { --note: #fff59d; position: relative; padding: 12px 14px;
+          border-radius: 4px 4px 14px 4px; background: var(--note);
+          box-shadow: 2px 3px 6px rgba(0, 0, 0, .15); }
+.c0 { --note: #fff59d; }  /* yellow */
+.c1 { --note: #ffcdd2; }  /* pink */
+.c2 { --note: #c8e6c9; }  /* green */
+.c3 { --note: #bbdefb; }  /* blue */
+.c4 { --note: #ffe0b2; }  /* orange */
+.c5 { --note: #e1bee7; }  /* purple */
+
+.cards { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; }
+.cards .sticky:nth-child(odd)  { transform: rotate(-0.5deg); }
+.cards .sticky:nth-child(even) { transform: rotate(0.4deg); }
+.cards a { display: block; text-decoration: none; }
+.sticky b { display: block; font-size: 1.1rem; }
+.sticky span { display: block; color: #555; font-size: 0.95rem; }
+.sticky .tr { color: var(--ink); font-weight: 600; }
+
+.card { margin: 12px 0; }
+.card h3 { margin: 0 0 6px; font-size: 1.3rem; }
+.card small { font-weight: 400; color: #666; font-size: 0.95rem; }
+.big .card { padding: 20px 18px; }
+.big .card h3 { font-size: 1.9rem; }
+.meaning { margin-top: 10px; }
+.meaning em { color: #6b5600; font-size: 0.85rem; }
+.meaning p { margin: 2px 0; }
+.example { color: #555; font-style: italic; }
+.syn { color: #555; font-size: 0.9rem; }
+
+.label { margin: 14px 0 0; font-size: 0.85rem; color: #8a6d00; }
+.label.ok { color: #2e7d32; }
+.msg { background: #fff; border: 2px dashed var(--accent); border-radius: 10px; padding: 12px; }
+.btn { display: inline-block; text-decoration: none; margin-top: 10px; padding: 12px 16px; font-size: 1rem; border: 0; border-radius: 10px;
+       background: var(--accent); color: var(--ink); font-weight: 600; cursor: pointer; }
+
+.btn.danger { background: #ffcdd2; }
+.actions { margin-top: 14px; display: flex; gap: 10px; }
+
+/* ---- edit form ---- */
+.edit fieldset { border: 0; margin: 14px 0; }
+.edit legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+.field { display: block; margin: 8px 0; font-size: 0.85rem; color: #555; }
+.field input, .field textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 3px;
+    padding: 10px; font: inherit; font-size: 1rem; color: var(--ink);
+    border: 1px solid rgba(0, 0, 0, .2); border-radius: 8px; background: rgba(255, 255, 255, .85); }
+.check { display: block; margin-top: 8px; font-size: 0.9rem; }
+
+.translation { margin: 0 0 4px; font-size: 1.15rem; font-weight: 600; }
+.tr-input { margin-top: 10px; padding: 10px; font-size: 1rem; }

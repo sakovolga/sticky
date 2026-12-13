@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ word }} - Sticky{% endblock %}
+{% block content %}
+  <p><a class="back" href="/word/{{ word|urlencode }}">&larr; Cancel</a></p>
+  <h2>Edit "{{ word }}"</h2>
+  {% if error %}<p class="msg">{{ error }}</p>{% endif %}
+
+  <form method="post" class="edit">
+    <input type="hidden" name="count" value="{{ meanings|length }}">
+
+    <label class="field">Translation
+      <input type="text" name="translation" value="{{ translation }}" maxlength="200" autocomplete="off">
+    </label>
+
+    <label class="field">Transcription
+      <input type="text" name="phonetic" value="{{ phonetic }}" maxlength="100" autocomplete="off">
+    </label>
+
+    {% for m in meanings %}
+      <fieldset class="sticky {{ word|color }}">
+        <legend>{% if loop.last %}New meaning (optional){% else %}Meaning {{ loop.index }}{% endif %}</legend>
+        <label class="field">Part of speech
+          <input type="text" name="m{{ loop.index0 }}_pos" value="{{ m.part_of_speech }}"
+                 maxlength="50" list="pos-list" autocomplete="off" autocapitalize="none">
+        </label>
+        <label class="field">Definition
+          <textarea name="m{{ loop.index0 }}_definition" rows="3" maxlength="1000">{{ m.definition }}</textarea>
+        </label>
+        <label class="field">Example
+          <textarea name="m{{ loop.index0 }}_example" rows="2" maxlength="500">{{ m.example }}</textarea>
+        </label>
+        <label class="field">Synonyms (separated by commas)
+          <input type="text" name="m{{ loop.index0 }}_synonyms" value="{{ m.synonyms }}"
+                 maxlength="300" autocomplete="off" autocapitalize="none">
+        </label>
+        {% if not loop.last %}
+          <label class="check">
+            <input type="checkbox" name="m{{ loop.index0 }}_remove" {% if m.remove %}checked{% endif %}>
+            Remove this meaning
+          </label>
+        {% endif %}
+      </fieldset>
+    {% endfor %}
+
+    <datalist id="pos-list">
+      <option value="noun"><option value="verb"><option value="adjective"><option value="adverb">
+      <option value="pronoun"><option value="preposition"><option value="conjunction">
+      <option value="interjection"><option value="exclamation">
+    </datalist>
+
+    <button class="btn" type="submit">Save</button>
+    <a class="back" href="/word/{{ word|urlencode }}">Cancel</a>
+  </form>
+{% endblock %}
