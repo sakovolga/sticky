@@ -10,4 +10,5 @@
       {% if m.synonyms %}<p class="syn">Synonyms: {{ m.synonyms|join(", ") }}</p>{% endif %}
     </div>
   {% endfor %}
+  {% if card.status == "learning" %}{% set progress = card.progress %}{% include "_progress.html" %}{% endif %}
 </article>

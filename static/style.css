@@ -23,6 +23,9 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
        text-decoration: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
 .tab .ico { display: flex; align-items: center; justify-content: center;
             width: 56px; height: 30px; border-radius: 15px; }
+.tab .ico { position: relative; }
+.tab .badge { position: absolute; top: -4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+              border-radius: 9px; background: #e53935; color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
 .tab.active { color: var(--ink); }
 .tab.active .ico { background: var(--accent); }
 
@@ -124,8 +127,9 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .learn-ico, .learn-state { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
                            box-sizing: border-box; padding: 0; border: 0; border-radius: 50%;
                            background: transparent; color: rgba(0, 0, 0, .55); }
-.learn-ico { cursor: pointer; touch-action: manipulation; }
+.learn-ico { border: 2px solid rgba(0, 0, 0, .35); cursor: pointer; touch-action: manipulation; }
 .learn-ico:active { background: rgba(0, 0, 0, .1); }
+.learn-ico { color: rgba(0, 0, 0, .7); }
 .learn-state { color: rgba(0, 0, 0, .7); }
 .learn-ico .ico-idle { display: flex; }
 .learn-ico .ico-busy { display: none; animation: spin .8s linear infinite; }
@@ -155,3 +159,43 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .sents li { margin: 0 0 12px; }
 .sents p { margin: 0; }
 .sents .en { color: #555; font-style: italic; }
+
+/* ---- progress (1/5) ---- */
+.prog { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.prog-bar { display: flex; gap: 3px; }
+.prog-bar i { width: 18px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .15); }
+.prog-bar i.on { background: rgba(0, 0, 0, .55); }
+.prog-num { color: #555; font-size: 0.8rem; font-weight: 700; }
+
+/* ---- status switch on the word page (same look as the All / Learning switch) ---- */
+.seg button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0;
+              border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+              font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.seg button.on { background: var(--accent); color: var(--ink); }
+.seg button:disabled { opacity: .6; }
+.status-box { margin: 16px 0; }
+.status-box h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.status-box .hint { margin: 4px 0 0; }
+
+/* ---- practice ---- */
+.ex-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ex-head .prog { margin-top: 0; }
+.ex-head .hint { margin: 0; }
+.ex-ru { margin: 4px 0 16px; padding: 16px 18px; font-size: 1.3rem; font-weight: 600; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.answer-line { min-height: 60px; padding: 8px 0; margin-bottom: 8px; border-bottom: 2px dashed rgba(0, 0, 0, .2); align-content: flex-start; }
+#bank { min-height: 60px; margin-top: 12px; }
+.tile { min-height: 44px; padding: 0 14px; font: inherit; font-size: 1.05rem; color: var(--ink);
+        background: #fff; border: 2px solid rgba(0, 0, 0, .15); border-radius: 10px;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, .12); cursor: pointer; touch-action: manipulation;
+        -webkit-user-select: none; user-select: none; transition: scale .08s ease-out; }
+.tile:active { scale: 0.96; }
+.tile.ok { background: #c8e6c9; border-color: #66bb6a; }
+.tile.bad { background: #ffcdd2; border-color: #e57373; }
+.tile:disabled { cursor: default; color: var(--ink); }
+.feedback { margin: 12px 0 0; }
+.fb-title { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.fb-title.ok { color: #2e7d32; }
+.fb-title.bad { color: #b71c1c; }
+.fb-sentence { margin: 4px 0; font-size: 1.1rem; }
+[hidden] { display: none !important; }

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Practice - Sticky{% endblock %}
+{% block content %}
+  <p><a href="/words" class="back">&larr; Words</a></p>
+
+  {% if ex %}
+    <div class="ex-head">
+      <span class="hint">{{ left }} to review</span>
+      {% set progress = ex.progress %}{% include "_progress.html" %}
+    </div>
+
+    <p class="hint">Translate into English</p>
+    <div class="sticky {{ ex.word|color }} ex-ru">{{ ex.russian }}</div>
+
+    <div id="answer" class="tiles answer-line" aria-label="Your answer"></div>
+    <div id="bank" class="tiles" aria-label="Words"></div>
+
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+
+    <div class="actions" id="buttons">
+      <button class="btn block" id="check" type="button" disabled>Check</button>
+      <button class="btn block ghost" id="show" type="button">Show answer</button>
+    </div>
+    <a class="btn block" id="next" href="/practice" hidden>Next</a>
+
+    <script type="application/json" id="ex-data">{{ {"word": ex.word, "english": ex.english, "answer": ex.answer, "tiles": ex.tiles}|tojson }}</script>
+    <script src="{{ url_for('static', filename='practice.js') }}"></script>
+  {% else %}
+    <h2>All done for today ✓</h2>
+    {% if next_wait %}
+      <p class="msg">Next review {{ next_wait }}.</p>
+    {% elif learning_count == 0 %}
+      <p class="msg">No words in learning yet. Tap the Learn icon on a word.</p>
+    {% endif %}
+    <a class="btn block" href="/words?show=learning">Learning words</a>
+  {% endif %}
+{% endblock %}

@@ -12,6 +12,8 @@ def start_learning(word):
     card = db.get_word_card(word)
     if card is None:
         return {"ok": False, "status": None, "error": "not_in_dictionary"}
+    if card["status"] == "learning":   # already learning: keep the progress
+        return {"ok": True, "status": "learning", "error": None}
 
     if not db.get_sentences(word):
         try:

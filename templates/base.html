@@ -21,7 +21,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Bottom tab bar: always under the thumb. A third tab ("Practice") can be added here later. -->
+  <!-- Bottom tab bar: always under the thumb. -->
   <nav class="tabbar" aria-label="Main">
     <a href="/" class="tab{% if request.path == '/' %} active{% endif %}"
        {% if request.path == '/' %}aria-current="page"{% endif %}>
@@ -32,8 +32,9 @@
       </span>
       Search
     </a>
-    <a href="/words" class="tab{% if request.path.startswith('/word') %} active{% endif %}"
-       {% if request.path.startswith('/word') %}aria-current="page"{% endif %}>
+    {% set in_words = request.path.startswith('/word') %}
+    <a href="/words" class="tab{% if in_words %} active{% endif %}"
+       {% if in_words %}aria-current="page"{% endif %}>
       <span class="ico">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/>
@@ -41,6 +42,16 @@
         </svg>
       </span>
       Words
+    </a>
+    <a href="/practice" class="tab{% if request.path.startswith('/practice') %} active{% endif %}"
+       {% if request.path.startswith('/practice') %}aria-current="page"{% endif %}>
+      <span class="ico">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/>
+        </svg>
+        {% if due_count %}<b class="badge">{{ due_count }}</b>{% endif %}
+      </span>
+      Practice
     </a>
   </nav>
 

@@ -18,6 +18,7 @@
           <b>{{ w.word }}</b>
           {% if w.translation %}<span class="tr">{{ w.translation }}</span>{% endif %}
           {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
+            {% if w.status == "learning" %}{% set progress = w.progress %}{% include "_progress.html" %}{% endif %}
         </a>
         {% set learn_word = w.word %}{% set learn_status = w.status %}
         {% include "_learn.html" %}

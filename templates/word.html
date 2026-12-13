@@ -19,15 +19,19 @@
     </section>
   {% endif %}
 
+  <section class="status-box">
+    <h3>Status</h3>
+    <!-- On success the server sends HX-Refresh and the page reloads; an error text goes into #status-msg -->
+    <form class="seg status-seg" hx-post="/word/{{ card.word|urlencode }}/status" hx-target="#status-msg"
+          hx-disabled-elt=".status-seg button">
+      {% for key, label in [("new", "New"), ("learning", "Learning"), ("known", "Known")] %}
+        <button type="submit" name="status" value="{{ key }}"{% if card.status == key %} class="on" aria-current="true"{% endif %}>{{ label }}</button>
+      {% endfor %}
+    </form>
+    <p id="status-msg" class="hint">{% if not sentences %}The first time, Learning creates practice sentences (a few seconds).{% endif %}</p>
+  </section>
+
   <div class="actions">
-    {% if card.status == "learning" %}
-      <!-- On success the server sends HX-Refresh and the page reloads -->
-      <form hx-post="/stop" hx-swap="none" hx-disabled-elt="find button">
-        <input type="hidden" name="word" value="{{ card.word }}">
-        <input type="hidden" name="page" value="1">
-        <button class="btn block ghost" type="submit">Stop learning</button>
-      </form>
-    {% endif %}
     <a class="btn block" href="/word/{{ card.word|urlencode }}/edit">Edit</a>
     <!-- Delete is far from Edit and has its own color, so it is hard to hit by accident. -->
     <a class="btn block danger" href="/word/{{ card.word|urlencode }}/delete">Delete</a>

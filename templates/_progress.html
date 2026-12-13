@@ -1,0 +1,5 @@
+{# Needs: progress (0..5). Five segments and the "2/5" number. #}
+<div class="prog" role="img" aria-label="Progress {{ progress }} of 5" title="{{ progress }}/5">
+  <div class="prog-bar">{% for i in range(5) %}<i{% if i < progress %} class="on"{% endif %}></i>{% endfor %}</div>
+  <div class="prog-num">{{ progress }}/5</div>
+</div>

@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Words - Sticky{% endblock %}
 {% block content %}
-  <h2>{% if show == "learning" %}Learning{% else %}All words{% endif %} ({{ words|length }})</h2>
+  <h2>{% if show == "learning" %}Learning{% elif show == "known" %}Known{% else %}All words{% endif %} ({{ words|length }})</h2>
 
   <nav class="seg" aria-label="Filter">
     <a href="/words"{% if show == "all" %} class="on" aria-current="true"{% endif %}>All</a>
     <a href="/words?show=learning"{% if show == "learning" %} class="on" aria-current="true"{% endif %}>Learning</a>
+    <a href="/words?show=known"{% if show == "known" %} class="on" aria-current="true"{% endif %}>Known</a>
   </nav>
 
   {% if words %}
@@ -17,6 +18,7 @@
             <b>{{ w.word }}</b>
             {% if w.translation %}<span class="tr">{{ w.translation }}</span>{% endif %}
             {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
+            {% if w.status == "learning" %}{% set progress = w.progress %}{% include "_progress.html" %}{% endif %}
           </a>
           {% set learn_word = w.word %}{% set learn_status = w.status %}
           {% include "_learn.html" %}
@@ -25,6 +27,8 @@
     </ul>
   {% elif show == "learning" %}
     <p class="hint">No words in learning yet. Tap "Learn" on a word.</p>
+  {% elif show == "known" %}
+    <p class="hint">No known words yet. A word moves here after 5/5 in Practice, or when you set its status to Known.</p>
   {% else %}
     <p class="hint">Your dictionary is empty.</p>
   {% endif %}

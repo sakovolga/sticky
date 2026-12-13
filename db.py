@@ -32,6 +32,10 @@ def _migrate(conn):
     columns = [row["name"] for row in conn.execute("PRAGMA table_info(words)")]
     if "translation" not in columns:
         conn.execute("ALTER TABLE words ADD COLUMN translation TEXT")
+    if "progress" not in columns:
+        conn.execute("ALTER TABLE words ADD COLUMN progress INTEGER NOT NULL DEFAULT 0")
+    if "next_review_at" not in columns:
+        conn.execute("ALTER TABLE words ADD COLUMN next_review_at TEXT")
 
 
 def count_words():
@@ -48,7 +52,7 @@ def _escape_like(text):
 
 # First saved definition is shown as a short hint next to the word.
 _WORD_WITH_HINT = """
-    SELECT w.id, w.word, w.status, w.level, w.translation,
+    SELECT w.id, w.word, w.status, w.level, w.translation, w.progress,
            (SELECT m.definition FROM meanings m
             WHERE m.word_id = w.id ORDER BY m.id LIMIT 1) AS definition
     FROM words w
@@ -87,7 +91,7 @@ def get_word_card(word):
     """Full saved card for an exact (normalized) word, or None."""
     conn = get_connection()
     w = conn.execute(
-        "SELECT id, word, phonetic, translation, level, status FROM words WHERE word = ?", (word,)
+        "SELECT id, word, phonetic, translation, level, status, progress FROM words WHERE word = ?", (word,)
     ).fetchone()
     if w is None:
         conn.close()
@@ -104,6 +108,7 @@ def get_word_card(word):
         "translation": w["translation"],
         "level": w["level"],
         "status": w["status"],
+        "progress": w["progress"],
         "meanings": [
             {
                 "part_of_speech": r["part_of_speech"],
@@ -173,11 +178,16 @@ def delete_word(word):
 # ---- learning: status, level, sentences ----
 
 def set_status(word, status):
-    """Set words.status ('new' / 'learning' / 'known'). Returns True if the word exists."""
+    """Set words.status ('new' / 'learning' / 'known') and restart practice progress:
+    'known' = 5/5, anything else = 0/5 and due right away. Returns True if the word exists."""
+    progress = 5 if status == "known" else 0
     conn = get_connection()
     try:
         with conn:
-            cur = conn.execute("UPDATE words SET status = ? WHERE word = ?", (status, word))
+            cur = conn.execute(
+                "UPDATE words SET status = ?, progress = ?, next_review_at = NULL WHERE word = ?",
+                (status, progress, word),
+            )
         return cur.rowcount > 0
     finally:
         conn.close()
@@ -241,3 +251,76 @@ def get_sentences(word):
         }
         for r in rows
     ]
+
+
+# ---- practice (spaced repetition) ----
+# A learning word is "due" when it has no next_review_at yet or that time has passed.
+# Times are UTC strings made by SQLite itself, so they compare correctly as text.
+
+_DUE = """
+    w.status = 'learning'
+    AND (w.next_review_at IS NULL OR w.next_review_at <= datetime('now'))
+    AND EXISTS (SELECT 1 FROM sentences s WHERE s.word_id = w.id)
+"""
+
+
+def count_due():
+    conn = get_connection()
+    row = conn.execute("SELECT COUNT(*) AS n FROM words w WHERE " + _DUE).fetchone()
+    conn.close()
+    return row["n"]
+
+
+def next_due_word():
+    """One due word (word, progress) or None. Random order, but a word that was answered
+    wrong in the last 30 minutes goes after all the others (it comes back at the end)."""
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT w.word, w.progress FROM words w WHERE " + _DUE +
+        " ORDER BY (w.last_reviewed_at IS NOT NULL AND w.last_reviewed_at > datetime('now', '-30 minutes')),"
+        " RANDOM() LIMIT 1"
+    ).fetchone()
+    conn.close()
+    return row
+
+
+def seconds_until_next_review():
+    """Seconds until the nearest future review of a learning word, or None if nothing is scheduled."""
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT CAST(strftime('%s', MIN(next_review_at)) AS INTEGER) - CAST(strftime('%s', 'now') AS INTEGER) AS wait "
+        "FROM words WHERE status = 'learning' AND next_review_at > datetime('now')"
+    ).fetchone()
+    conn.close()
+    return row["wait"]
+
+
+def count_by_status(status):
+    conn = get_connection()
+    row = conn.execute("SELECT COUNT(*) AS n FROM words WHERE status = ?", (status,)).fetchone()
+    conn.close()
+    return row["n"]
+
+
+def get_review_state(word):
+    """(status, progress) of a word as a Row, or None."""
+    conn = get_connection()
+    row = conn.execute("SELECT status, progress FROM words WHERE word = ?", (word,)).fetchone()
+    conn.close()
+    return row
+
+
+def save_review(word, progress, status, days):
+    """Store the result of one practice answer. `days` = days until the next review
+    (0 = again right away); None = no next review. In SQLite datetime('now', NULL) is NULL."""
+    modifier = None if days is None else "+%d days" % days
+    conn = get_connection()
+    try:
+        with conn:
+            conn.execute(
+                "UPDATE words SET progress = ?, status = ?, last_reviewed_at = datetime('now'), "
+                "next_review_at = datetime('now', ?) WHERE word = ?",
+                (progress, status, modifier, word),
+            )
+    finally:
+        conn.close()

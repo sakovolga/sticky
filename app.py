@@ -1,7 +1,8 @@
-from flask import Flask, make_response, redirect, render_template, request, send_from_directory, url_for
+from flask import Flask, jsonify, make_response, redirect, render_template, request, send_from_directory, url_for
 
 import db
 import learn
+import practice
 import search
 from words import LEVELS
 
@@ -47,9 +48,17 @@ def add_word():
 
 @app.route("/words")
 def words_list():
-    show = "learning" if request.args.get("show") == "learning" else "all"
-    words_found = db.list_all_words("learning" if show == "learning" else None)
+    show = request.args.get("show")
+    if show not in ("learning", "known"):
+        show = "all"
+    words_found = db.list_all_words(None if show == "all" else show)
     return render_template("words.html", words=words_found, show=show)
+
+
+@app.context_processor
+def inject_due_count():
+    """Number of words ready for practice, shown as a badge on the Practice tab."""
+    return {"due_count": db.count_due()}
 
 
 @app.route("/word/<word>")
@@ -182,6 +191,49 @@ def learn_word():
 @app.route("/stop", methods=["POST"])
 def stop_word():
     return learn_response(learn.stop_learning)
+
+
+# ---- status switch on the word page ----
+
+@app.route("/word/<word>/status", methods=["POST"])
+def change_status(word):
+    """New / Learning / Known buttons. Answers HX-Refresh on success, or a short error text."""
+    word = search.normalize_word(word)
+    new_status = request.form.get("status")
+    card = db.get_word_card(word)
+    if card is None or new_status not in ("new", "learning", "known"):
+        return "", 400
+    if new_status == card["status"]:
+        return "", 204
+    if new_status == "learning":          # may create the sentences (one Claude request)
+        result = learn.start_learning(word)
+        if not result["ok"]:
+            return LEARN_ERRORS.get(result["error"], "Something went wrong.")
+    else:
+        db.set_status(word, new_status)
+    resp = make_response("")
+    resp.headers["HX-Refresh"] = "true"
+    return resp
+
+
+# ---- practice ----
+
+@app.route("/practice")
+def practice_page():
+    ex = practice.next_exercise()
+    if ex is None:
+        return render_template("practice.html", ex=None, **practice.summary())
+    return render_template("practice.html", ex=ex, left=db.count_due())
+
+
+@app.route("/practice/answer", methods=["POST"])
+def practice_answer():
+    """Called by static/practice.js after Check / Show answer."""
+    word = search.normalize_word(request.form.get("word", ""))
+    result = practice.record_answer(word, request.form.get("correct") == "1")
+    if result is None:
+        return jsonify(ok=False), 400
+    return jsonify(ok=True, **result)
 
 
 @app.route("/offline")

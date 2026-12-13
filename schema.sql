@@ -6,7 +6,9 @@ CREATE TABLE IF NOT EXISTS words (
     level            TEXT,                          -- A1..C2, for the future
     status           TEXT NOT NULL DEFAULT 'new',   -- new / learning / known
     created_at       TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    last_reviewed_at TEXT
+    last_reviewed_at TEXT,
+    progress         INTEGER NOT NULL DEFAULT 0,    -- practice progress 0..5 (5 = known)
+    next_review_at   TEXT                           -- UTC; when practice is due next, NULL = due now
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_words_word ON words(word);
 
