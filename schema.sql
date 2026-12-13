@@ -18,3 +18,15 @@ CREATE TABLE IF NOT EXISTS meanings (
     example        TEXT,
     synonyms       TEXT                             -- comma-separated for MVP
 );
+
+-- Sentences for the translation exercise (generated once by Claude when learning starts).
+CREATE TABLE IF NOT EXISTS sentences (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    word_id     INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+    position    INTEGER NOT NULL,                  -- 1..5, easier -> harder sentence structure
+    russian     TEXT NOT NULL,
+    english     TEXT NOT NULL,                     -- the reference translation
+    distractors TEXT,                              -- extra wrong words for tiles, comma-separated
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_sentences_word ON sentences(word_id);

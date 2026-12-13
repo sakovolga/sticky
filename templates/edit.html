@@ -16,6 +16,15 @@
       <input type="text" name="phonetic" value="{{ phonetic }}" maxlength="100" autocomplete="off">
     </label>
 
+    <label class="field">Level
+      <select name="level">
+        <option value="">Not set</option>
+        {% for l in ["A1", "A2", "B1", "B2", "C1", "C2"] %}
+          <option value="{{ l }}"{% if l == level %} selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
     {% for m in meanings %}
       <fieldset class="sticky {{ word|color }}">
         <legend>{% if loop.last %}New meaning (optional){% else %}Meaning {{ loop.index }}{% endif %}</legend>

@@ -1,19 +1,30 @@
 {% extends "base.html" %}
-{% block title %}All words - Sticky{% endblock %}
+{% block title %}Words - Sticky{% endblock %}
 {% block content %}
-  <h2>All words ({{ words|length }})</h2>
+  <h2>{% if show == "learning" %}Learning{% else %}All words{% endif %} ({{ words|length }})</h2>
+
+  <nav class="seg" aria-label="Filter">
+    <a href="/words"{% if show == "all" %} class="on" aria-current="true"{% endif %}>All</a>
+    <a href="/words?show=learning"{% if show == "learning" %} class="on" aria-current="true"{% endif %}>Learning</a>
+  </nav>
+
   {% if words %}
     <ul class="cards">
       {% for w in words %}
         <li class="sticky {{ w.word|color }}">
+          {% if w.level %}<small class="level">{{ w.level }}</small>{% endif %}
           <a href="/word/{{ w.word|urlencode }}">
             <b>{{ w.word }}</b>
             {% if w.translation %}<span class="tr">{{ w.translation }}</span>{% endif %}
             {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
           </a>
+          {% set learn_word = w.word %}{% set learn_status = w.status %}
+          {% include "_learn.html" %}
         </li>
       {% endfor %}
     </ul>
+  {% elif show == "learning" %}
+    <p class="hint">No words in learning yet. Tap "Learn" on a word.</p>
   {% else %}
     <p class="hint">Your dictionary is empty.</p>
   {% endif %}

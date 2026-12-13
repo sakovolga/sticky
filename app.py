@@ -1,7 +1,9 @@
-from flask import Flask, redirect, render_template, request, send_from_directory, url_for
+from flask import Flask, make_response, redirect, render_template, request, send_from_directory, url_for
 
 import db
+import learn
 import search
+from words import LEVELS
 
 app = Flask(__name__)
 
@@ -45,7 +47,9 @@ def add_word():
 
 @app.route("/words")
 def words_list():
-    return render_template("words.html", words=db.list_all_words())
+    show = "learning" if request.args.get("show") == "learning" else "all"
+    words_found = db.list_all_words("learning" if show == "learning" else None)
+    return render_template("words.html", words=words_found, show=show)
 
 
 @app.route("/word/<word>")
@@ -53,7 +57,7 @@ def word_page(word):
     card = db.get_word_card(search.normalize_word(word))
     if card is None:
         return render_template("404.html"), 404
-    return render_template("word.html", card=card)
+    return render_template("word.html", card=card, sentences=db.get_sentences(card["word"]))
 
 
 # ---- editing and deleting cards ----
@@ -96,6 +100,12 @@ def rows_to_meanings(rows):
     return meanings
 
 
+def parse_level(raw):
+    """'b1' -> 'B1'; empty or unknown -> None."""
+    level = (raw or "").strip().upper()
+    return level if level in LEVELS else None
+
+
 BLANK_ROW = {"part_of_speech": "", "definition": "", "example": "", "synonyms": "", "remove": False}
 
 
@@ -109,21 +119,23 @@ def edit_word(word):
     error = None
     if request.method == "POST":
         phonetic, translation, rows = parse_edit_form(request.form)
+        level = parse_level(request.form.get("level"))
         meanings = rows_to_meanings(rows)
         if meanings:
-            db.update_word(word, phonetic or None, translation or None, meanings)
+            db.update_word(word, phonetic or None, translation or None, meanings, level)
             return redirect(url_for("word_page", word=word))
         error = ("A word needs at least one meaning with a definition. "
                  "To remove the whole word, use Delete.")
     else:
         phonetic = card["phonetic"] or ""
+        level = card["level"]
         translation = card["translation"] or ""
         rows = [
             {**m, "synonyms": ", ".join(m["synonyms"]), "part_of_speech": m["part_of_speech"] or "",
              "example": m["example"] or "", "remove": False}
             for m in card["meanings"]
         ] + [dict(BLANK_ROW)]  # one empty block for adding a new meaning
-    return render_template("edit.html", word=word, phonetic=phonetic, translation=translation,
+    return render_template("edit.html", word=word, phonetic=phonetic, translation=translation, level=level,
                            meanings=rows, error=error)
 
 
@@ -137,6 +149,39 @@ def delete_word(word):
         db.delete_word(word)
         return redirect(url_for("words_list"))
     return render_template("delete.html", card=card)
+
+
+# ---- learning ----
+
+LEARN_ERRORS = {
+    "unavailable": "Could not create sentences right now. Try again in a minute.",
+    "not_in_dictionary": "This word is not in your dictionary.",
+}
+
+
+def learn_response(action):
+    """Run start/stop learning and answer with the small _learn.html fragment.
+    On the word page (page=1) a successful action reloads the whole page (HX-Refresh),
+    so that the sentences block and the buttons are shown fresh."""
+    word = search.normalize_word(request.form.get("word", ""))
+    on_page = request.form.get("page") == "1"
+    result = action(word)
+    resp = make_response(render_template(
+        "_learn.html", learn_word=word, learn_status=result["status"] or "new",
+        learn_error=LEARN_ERRORS.get(result["error"]), on_page=on_page))
+    if on_page and result["ok"]:
+        resp.headers["HX-Refresh"] = "true"
+    return resp
+
+
+@app.route("/learn", methods=["POST"])
+def learn_word():
+    return learn_response(learn.start_learning)
+
+
+@app.route("/stop", methods=["POST"])
+def stop_word():
+    return learn_response(learn.stop_learning)
 
 
 @app.route("/offline")

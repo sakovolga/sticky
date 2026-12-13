@@ -48,7 +48,7 @@ def _escape_like(text):
 
 # First saved definition is shown as a short hint next to the word.
 _WORD_WITH_HINT = """
-    SELECT w.id, w.word, w.status, w.translation,
+    SELECT w.id, w.word, w.status, w.level, w.translation,
            (SELECT m.definition FROM meanings m
             WHERE m.word_id = w.id ORDER BY m.id LIMIT 1) AS definition
     FROM words w
@@ -66,9 +66,15 @@ def find_words_by_prefix(prefix, limit=20):
     return rows
 
 
-def list_all_words():
+def list_all_words(status=None):
+    """All words alphabetically; with `status` only the words that have this status."""
     conn = get_connection()
-    rows = conn.execute(_WORD_WITH_HINT + " ORDER BY w.word").fetchall()
+    if status:
+        rows = conn.execute(
+            _WORD_WITH_HINT + " WHERE w.status = ? ORDER BY w.word", (status,)
+        ).fetchall()
+    else:
+        rows = conn.execute(_WORD_WITH_HINT + " ORDER BY w.word").fetchall()
     conn.close()
     return rows
 
@@ -125,8 +131,8 @@ def add_word(card):
     try:
         with conn:  # commits on success, rolls back on error
             cur = conn.execute(
-                "INSERT INTO words (word, phonetic, translation) VALUES (?, ?, ?)",
-                (card["word"], card.get("phonetic"), card.get("translation")),
+                "INSERT INTO words (word, phonetic, translation, level) VALUES (?, ?, ?, ?)",
+                (card["word"], card.get("phonetic"), card.get("translation"), card.get("level")),
             )
             _insert_meanings(conn, cur.lastrowid, card["meanings"])
     except sqlite3.IntegrityError as exc:
@@ -135,8 +141,8 @@ def add_word(card):
         conn.close()
 
 
-def update_word(word, phonetic, translation, meanings):
-    """Replace transcription, translation and ALL meanings of a saved word (one transaction).
+def update_word(word, phonetic, translation, meanings, level=None):
+    """Replace transcription, translation, level and ALL meanings of a saved word (one transaction).
     Returns False if the word does not exist."""
     conn = get_connection()
     try:
@@ -144,8 +150,8 @@ def update_word(word, phonetic, translation, meanings):
             row = conn.execute("SELECT id FROM words WHERE word = ?", (word,)).fetchone()
             if row is None:
                 return False
-            conn.execute("UPDATE words SET phonetic = ?, translation = ? WHERE id = ?",
-                         (phonetic, translation, row["id"]))
+            conn.execute("UPDATE words SET phonetic = ?, translation = ?, level = ? WHERE id = ?",
+                         (phonetic, translation, level, row["id"]))
             conn.execute("DELETE FROM meanings WHERE word_id = ?", (row["id"],))
             _insert_meanings(conn, row["id"], meanings)
         return True
@@ -162,3 +168,76 @@ def delete_word(word):
         return cur.rowcount > 0
     finally:
         conn.close()
+
+
+# ---- learning: status, level, sentences ----
+
+def set_status(word, status):
+    """Set words.status ('new' / 'learning' / 'known'). Returns True if the word exists."""
+    conn = get_connection()
+    try:
+        with conn:
+            cur = conn.execute("UPDATE words SET status = ? WHERE word = ?", (status, word))
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def set_level(word, level):
+    conn = get_connection()
+    try:
+        with conn:
+            conn.execute("UPDATE words SET level = ? WHERE word = ?", (level, word))
+    finally:
+        conn.close()
+
+
+def known_words(limit=30):
+    """A random sample of words with status 'known' (they may be used in sentences)."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT word FROM words WHERE status = 'known' ORDER BY RANDOM() LIMIT ?", (limit,)
+    ).fetchall()
+    conn.close()
+    return [r["word"] for r in rows]
+
+
+def save_sentences(word, sentences):
+    """Replace the saved sentences of a word (one transaction). Returns False if no such word."""
+    conn = get_connection()
+    try:
+        with conn:
+            row = conn.execute("SELECT id FROM words WHERE word = ?", (word,)).fetchone()
+            if row is None:
+                return False
+            conn.execute("DELETE FROM sentences WHERE word_id = ?", (row["id"],))
+            for position, s in enumerate(sentences, start=1):
+                conn.execute(
+                    "INSERT INTO sentences (word_id, position, russian, english, distractors) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (row["id"], position, s["russian"], s["english"], ", ".join(s["distractors"])),
+                )
+        return True
+    finally:
+        conn.close()
+
+
+def get_sentences(word):
+    """Saved sentences of a word, easiest first. Empty list if there are none."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT s.position, s.russian, s.english, s.distractors "
+        "FROM sentences s JOIN words w ON w.id = s.word_id "
+        "WHERE w.word = ? ORDER BY s.position",
+        (word,),
+    ).fetchall()
+    conn.close()
+    return [
+        {
+            "position": r["position"],
+            "russian": r["russian"],
+            "english": r["english"],
+            "distractors": [d.strip() for d in (r["distractors"] or "").split(",") if d.strip()],
+        }
+        for r in rows
+    ]

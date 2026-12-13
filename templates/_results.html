@@ -3,17 +3,22 @@
   {% set card = saved %}
   {% include "_card.html" %}
   <a class="open" href="/word/{{ saved.word|urlencode }}">Open word page &rarr;</a>
+  {% set learn_word = saved.word %}{% set learn_status = saved.status %}
+  {% include "_learn.html" %}
 {% endif %}
 
 {% if matches %}
   <ul class="cards">
     {% for w in matches %}
       <li class="sticky {{ w.word|color }}">
+        {% if w.level %}<small class="level">{{ w.level }}</small>{% endif %}
         <a href="/word/{{ w.word|urlencode }}">
           <b>{{ w.word }}</b>
           {% if w.translation %}<span class="tr">{{ w.translation }}</span>{% endif %}
           {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
         </a>
+        {% set learn_word = w.word %}{% set learn_status = w.status %}
+        {% include "_learn.html" %}
       </li>
     {% endfor %}
   </ul>

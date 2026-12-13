@@ -1,0 +1,22 @@
+{# Needs: learn_word, learn_status; optional: learn_error, on_page #}
+<div class="learn-box{% if on_page %} on-page{% endif %}">
+  {% if learn_error %}<p class="msg">{{ learn_error }}</p>{% endif %}
+  {% if learn_status == "learning" %}
+    <span class="learning-tag">Learning &#10003;</span>
+    {% if on_page %}
+      <form hx-post="/stop" hx-target="closest .learn-box" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <input type="hidden" name="word" value="{{ learn_word }}">
+        <input type="hidden" name="page" value="1">
+        <button class="btn block ghost" type="submit">Stop learning</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <form hx-post="/learn" hx-target="closest .learn-box" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <input type="hidden" name="word" value="{{ learn_word }}">
+      {% if on_page %}<input type="hidden" name="page" value="1">{% endif %}
+      <button class="btn{% if on_page %} block{% endif %}" type="submit">
+        <span class="idle">Learn</span><span class="busy">Generating&hellip;</span>
+      </button>
+    </form>
+  {% endif %}
+</div>
