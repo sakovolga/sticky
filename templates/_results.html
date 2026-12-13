@@ -11,7 +11,7 @@
       <li class="sticky {{ w.word|color }}">
         <a href="/word/{{ w.word|urlencode }}">
           <b>{{ w.word }}</b>
-            {% if w.translation %}<span class="tr">{{ w.translation }}</span>{% endif %}
+          {% if w.translation %}<span class="tr">{{ w.translation }}</span>{% endif %}
           {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
         </a>
       </li>
@@ -20,7 +20,7 @@
 {% endif %}
 
 {% if query and not saved %}
-  <button class="btn" type="button" hx-get="/lookup?q={{ query|urlencode }}" hx-target="#results">
+  <button class="btn block" type="button" hx-get="/lookup?q={{ query|urlencode }}" hx-target="#results">
     Look up "{{ query }}" online
   </button>
 {% endif %}

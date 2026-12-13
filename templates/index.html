@@ -1,11 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
-  <!-- Typing = live local search. Enter = online lookup (form submit). -->
-  <form hx-get="/lookup" hx-target="#results">
-    <input class="search" type="text" name="q" placeholder="Search or add a word..."
-           autofocus autocomplete="off" autocapitalize="none" spellcheck="false"
-           enterkeyhint="search"
-           hx-get="/search" hx-trigger="input changed delay:300ms" hx-target="#results">
+  <!-- Typing = live local search. Enter or "Look up" = online lookup (form submit). -->
+  <form hx-get="/lookup" hx-target="#results" class="searchbar">
+    <div class="search-wrap">
+      <input class="search" type="text" name="q" placeholder="Search or add a word..."
+             autofocus autocomplete="off" autocapitalize="none" spellcheck="false"
+             enterkeyhint="search"
+             hx-get="/search" hx-trigger="input changed delay:300ms" hx-target="#results">
+      <!-- Clear button. Visible only when the field is not empty (pure CSS, see .clear in style.css). -->
+      <button class="clear" type="button" aria-label="Clear"
+              onclick="var i=this.previousElementSibling; i.value=''; i.dispatchEvent(new Event('input')); document.getElementById('results').innerHTML=''; i.focus();">&times;</button>
+    </div>
+    <button class="btn go" type="submit">Look up</button>
   </form>
   <div id="results"></div>
   <p class="hint" id="total">Words in your dictionary: {{ total }}</p>

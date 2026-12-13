@@ -3,8 +3,8 @@
 {% block content %}
   <p class="msg">Delete <b>{{ card.word }}</b> and all its meanings? This cannot be undone.</p>
   {% include "_card.html" %}
-  <form method="post">
-    <button class="btn danger" type="submit">Yes, delete</button>
-    <a class="back" href="/word/{{ card.word|urlencode }}">Cancel</a>
+  <form method="post" class="actions">
+    <button class="btn block danger" type="submit">Yes, delete</button>
+    <a class="btn block ghost" href="/word/{{ card.word|urlencode }}">Cancel</a>
   </form>
 {% endblock %}

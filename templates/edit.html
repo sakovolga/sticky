@@ -48,7 +48,9 @@
       <option value="interjection"><option value="exclamation">
     </datalist>
 
-    <button class="btn" type="submit">Save</button>
-    <a class="back" href="/word/{{ word|urlencode }}">Cancel</a>
+    <div class="actions">
+      <button class="btn block" type="submit">Save</button>
+      <a class="btn block ghost" href="/word/{{ word|urlencode }}">Cancel</a>
+    </div>
   </form>
 {% endblock %}
