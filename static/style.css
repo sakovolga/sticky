@@ -52,12 +52,12 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .search-wrap { position: relative; flex: 1; min-width: 0; }
 .search { width: 100%; box-sizing: border-box; min-height: 52px; padding: 12px; font-size: 1.1rem;
           border: 2px solid var(--accent); border-radius: 12px; background: #fff; }
+.search:focus { outline: none; }   /* no blue focus ring */
 .search-wrap .search { padding-right: 46px; }
 .clear { position: absolute; right: 8px; top: 50%; translate: 0 -50%;
          width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
          background: rgba(0, 0, 0, .1); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .search:placeholder-shown + .clear { display: none; }   /* hide the x when the field is empty */
-.searchbar .btn.go { margin-top: 0; min-height: 52px; flex: none; }
 
 .hint { color: var(--muted); font-size: 0.9rem; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: #8a6d00; text-decoration: none; }
@@ -79,7 +79,8 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .cards { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; }
 .cards .sticky:nth-child(odd)  { transform: rotate(-0.5deg); }
 .cards .sticky:nth-child(even) { transform: rotate(0.4deg); }
-.cards a { display: block; padding: 4px 44px 4px 0; text-decoration: none; }
+.cards .sticky { display: flex; align-items: center; gap: 8px; }   /* text on the left, learn icon on the right */
+.cards a { display: block; flex: 1; min-width: 0; padding: 4px 0; text-decoration: none; }
 .sticky b { display: block; font-size: 1.1rem; }
 .sticky span { display: block; color: #555; font-size: 0.95rem; }
 .sticky .tr { color: var(--ink); font-weight: 600; }
@@ -116,19 +117,30 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .sticky .level { position: absolute; top: 10px; right: 12px; padding: 2px 8px; border-radius: 10px;
                  background: rgba(255, 255, 255, .7); color: #555; font-size: 0.75rem; font-weight: 700; }
 
-/* ---- Learn / Stop learning ---- */
-.learn-box { display: grid; gap: 10px; justify-items: start; margin-top: 8px; }
-.learn-box.on-page { justify-items: stretch; margin-top: 0; }
-.learn-box form { display: contents; }
-.learn-box .btn { margin-top: 0; }
-.learn-box .idle, .learn-box .busy { display: inline; color: inherit; font-size: inherit; font-weight: inherit; }
-.learn-box .busy { display: none; }
-.learn-box form.htmx-request .busy { display: inline; }   /* htmx puts .htmx-request on the form while waiting */
-.learn-box form.htmx-request .idle { display: none; }
-.learn-box .learning-tag { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
-                           border-radius: 16px; background: rgba(255, 255, 255, .75); color: #2e7d32;
-                           font-size: 0.9rem; font-weight: 700; }
-.learn-box.on-page .learning-tag { justify-self: start; }
+/* ---- Learn icon (neutral, right side of a card) ---- */
+.learn-box { position: relative; flex: none; width: 44px; height: 44px; }
+.has-level .learn-box { margin-top: 20px; }          /* sits below the level badge */
+.learn-box form { margin: 0; }
+.learn-ico, .learn-state { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+                           box-sizing: border-box; padding: 0; border: 0; border-radius: 50%;
+                           background: transparent; color: rgba(0, 0, 0, .55); }
+.learn-ico { cursor: pointer; touch-action: manipulation; }
+.learn-ico:active { background: rgba(0, 0, 0, .1); }
+.learn-state { color: rgba(0, 0, 0, .7); }
+.learn-ico .ico-idle { display: flex; }
+.learn-ico .ico-busy { display: none; animation: spin .8s linear infinite; }
+.learn-box form.htmx-request .ico-idle { display: none; }   /* htmx puts .htmx-request on the form while waiting */
+.learn-box form.htmx-request .ico-busy { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.learn-error { position: absolute; right: 0; top: 100%; z-index: 5; width: 220px; margin: 4px 0 0; padding: 8px 10px;
+               background: #fff; border: 2px dashed var(--accent); border-radius: 10px;
+               color: var(--ink); font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+
+/* a big card (word page, search result) carries the icon inside, under the level badge */
+.card-wrap { position: relative; margin: 12px 0; }
+.card-wrap > .card { margin: 0; }
+.card-wrap > .learn-box { position: absolute; top: 40px; right: 10px; margin: 0; }
+.card-wrap .card h3, .card-wrap .card .translation, .card-wrap .card .meaning:first-of-type { padding-right: 52px; }
 
 /* ---- All / Learning switch ---- */
 .seg { display: flex; gap: 4px; padding: 4px; margin: 8px 0; background: rgba(0, 0, 0, .06); border-radius: 12px; }

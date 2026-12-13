@@ -11,7 +11,7 @@
   {% if words %}
     <ul class="cards">
       {% for w in words %}
-        <li class="sticky {{ w.word|color }}">
+        <li class="sticky {{ w.word|color }}{% if w.level %} has-level{% endif %}">
           {% if w.level %}<small class="level">{{ w.level }}</small>{% endif %}
           <a href="/word/{{ w.word|urlencode }}">
             <b>{{ w.word }}</b>

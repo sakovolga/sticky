@@ -1,22 +1,22 @@
 {# Needs: learn_word, learn_status; optional: learn_error, on_page #}
-<div class="learn-box{% if on_page %} on-page{% endif %}">
-  {% if learn_error %}<p class="msg">{{ learn_error }}</p>{% endif %}
+<div class="learn-box">
   {% if learn_status == "learning" %}
-    <span class="learning-tag">Learning &#10003;</span>
-    {% if on_page %}
-      <form hx-post="/stop" hx-target="closest .learn-box" hx-swap="outerHTML" hx-disabled-elt="find button">
-        <input type="hidden" name="word" value="{{ learn_word }}">
-        <input type="hidden" name="page" value="1">
-        <button class="btn block ghost" type="submit">Stop learning</button>
-      </form>
-    {% endif %}
+    <!-- "in progress" icon: a half-filled circle -->
+    <span class="learn-state" role="img" aria-label="Learning" title="Learning">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+      </svg>
+    </span>
   {% else %}
     <form hx-post="/learn" hx-target="closest .learn-box" hx-swap="outerHTML" hx-disabled-elt="find button">
       <input type="hidden" name="word" value="{{ learn_word }}">
       {% if on_page %}<input type="hidden" name="page" value="1">{% endif %}
-      <button class="btn{% if on_page %} block{% endif %}" type="submit">
-        <span class="idle">Learn</span><span class="busy">Generating&hellip;</span>
+      <button class="learn-ico" type="submit" aria-label="Learn" title="Learn">
+        <span class="ico-idle"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg></span>
+        <!-- spinner, shown while Claude generates the sentences -->
+        <svg class="ico-busy" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
       </button>
     </form>
+    {% if learn_error %}<p class="learn-error" role="alert">{{ learn_error }}</p>{% endif %}
   {% endif %}
 </div>

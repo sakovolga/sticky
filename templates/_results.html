@@ -1,16 +1,18 @@
 {% if saved %}
   <p class="label">In your dictionary</p>
-  {% set card = saved %}
-  {% include "_card.html" %}
+  <div class="card-wrap">
+    {% set card = saved %}
+    {% include "_card.html" %}
+    {% set learn_word = saved.word %}{% set learn_status = saved.status %}
+    {% include "_learn.html" %}
+  </div>
   <a class="open" href="/word/{{ saved.word|urlencode }}">Open word page &rarr;</a>
-  {% set learn_word = saved.word %}{% set learn_status = saved.status %}
-  {% include "_learn.html" %}
 {% endif %}
 
 {% if matches %}
   <ul class="cards">
     {% for w in matches %}
-      <li class="sticky {{ w.word|color }}">
+      <li class="sticky {{ w.word|color }}{% if w.level %} has-level{% endif %}">
         {% if w.level %}<small class="level">{{ w.level }}</small>{% endif %}
         <a href="/word/{{ w.word|urlencode }}">
           <b>{{ w.word }}</b>

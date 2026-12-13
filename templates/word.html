@@ -2,8 +2,10 @@
 {% block title %}{{ card.word }} - Sticky{% endblock %}
 {% block content %}
   <p><a href="/words" class="back">&larr; All words</a></p>
-  <div class="big">
+  <div class="big card-wrap">
     {% include "_card.html" %}
+    {% set learn_word = card.word %}{% set learn_status = card.status %}{% set on_page = true %}
+    {% include "_learn.html" %}
   </div>
 
   {% if sentences %}
@@ -18,8 +20,14 @@
   {% endif %}
 
   <div class="actions">
-    {% set learn_word = card.word %}{% set learn_status = card.status %}{% set on_page = true %}
-    {% include "_learn.html" %}
+    {% if card.status == "learning" %}
+      <!-- On success the server sends HX-Refresh and the page reloads -->
+      <form hx-post="/stop" hx-swap="none" hx-disabled-elt="find button">
+        <input type="hidden" name="word" value="{{ card.word }}">
+        <input type="hidden" name="page" value="1">
+        <button class="btn block ghost" type="submit">Stop learning</button>
+      </form>
+    {% endif %}
     <a class="btn block" href="/word/{{ card.word|urlencode }}/edit">Edit</a>
     <!-- Delete is far from Edit and has its own color, so it is hard to hit by accident. -->
     <a class="btn block danger" href="/word/{{ card.word|urlencode }}/delete">Delete</a>
