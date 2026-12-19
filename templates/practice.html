@@ -12,8 +12,22 @@
     <p class="hint">Translate into English</p>
     <div class="sticky {{ ex.word|color }} ex-ru">{{ ex.russian }}</div>
 
-    <div id="answer" class="tiles answer-line" aria-label="Your answer"></div>
-    <div id="bank" class="tiles" aria-label="Words"></div>
+    <!-- Answer mode: build the sentence from tiles, or say it with the keyboard dictation (mic key) -->
+    <div class="seg" id="mode" role="group" aria-label="Answer mode">
+      <button type="button" data-mode="tiles" class="on">Tiles</button>
+      <button type="button" data-mode="say">Say it</button>
+    </div>
+
+    <div id="tiles-area">
+      <div id="answer" class="tiles answer-line" aria-label="Your answer"></div>
+      <div id="bank" class="tiles" aria-label="Words"></div>
+    </div>
+
+    <div id="say-area" hidden>
+      <textarea id="say-input" class="say-input" rows="3" lang="en" autocomplete="off" autocorrect="off"
+                spellcheck="false" placeholder="Say the sentence in English..." aria-label="Your answer"></textarea>
+      <p class="hint">Switch to the English keyboard, tap the microphone key and say the sentence. You can fix the text before Check.</p>
+    </div>
 
     <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
 

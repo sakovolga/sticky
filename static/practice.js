@@ -10,6 +10,15 @@
   var buttons = document.getElementById("buttons");
   var feedback = document.getElementById("feedback");
 
+  // Answer mode: "tiles" or "say" (the choice is remembered on this device)
+  var MODE_KEY = "sticky.practiceMode";
+  var modeBox = document.getElementById("mode");
+  var tilesArea = document.getElementById("tiles-area");
+  var sayArea = document.getElementById("say-area");
+  var sayInput = document.getElementById("say-input");
+  var hasModes = !!(modeBox && tilesArea && sayArea && sayInput);
+  var mode = "tiles";
+
   var tiles = data.tiles.map(function (text, i) { return { id: i, text: text }; });
   var picked = [];     // tiles in the answer line, in order
   var locked = false;  // true after Check / Show answer
@@ -134,7 +143,38 @@
     line.innerHTML = "";
     tiles.forEach(function (t) { if (!isPicked(t)) bank.appendChild(makeButton(t)); });
     picked.forEach(function (t) { line.appendChild(makeButton(t, true)); });
-    checkBtn.disabled = picked.length === 0;
+    updateCheck();
+  }
+
+  function updateCheck() {
+    if (locked) { checkBtn.disabled = true; return; }
+    checkBtn.disabled = mode === "say" ? !sayInput.value.trim() : picked.length === 0;
+  }
+
+  function loadMode() {
+    try { return window.localStorage.getItem(MODE_KEY) === "say" ? "say" : "tiles"; } catch (e) { return "tiles"; }
+  }
+
+  function setMode(next, remember) {
+    mode = next;
+    tilesArea.hidden = mode !== "tiles";
+    sayArea.hidden = mode !== "say";
+    Array.prototype.forEach.call(modeBox.querySelectorAll("button"), function (b) {
+      var on = b.getAttribute("data-mode") === mode;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-pressed", "true"); else b.removeAttribute("aria-pressed");
+    });
+    if (remember) {
+      try { window.localStorage.setItem(MODE_KEY, mode); } catch (e) { /* not remembered, that is fine */ }
+    }
+    updateCheck();
+  }
+
+  // Words of a typed / dictated sentence: no capitals, no punctuation (dictation adds both), curly apostrophes made straight.
+  function spokenWords(text) {
+    return text.replace(/[\u2018\u2019]/g, "'").split(/\s+/)
+      .map(function (t) { return t.replace(/[.,!?;:"\u201C\u201D()]/g, "").toLowerCase(); })
+      .filter(function (t) { return t; });
   }
 
   function lower(list) { return list.map(function (w) { return w.toLowerCase(); }).join(" "); }
@@ -194,16 +234,37 @@
     if (window.speak) window.speak(data.english);
     checkBtn.disabled = true;
     showBtn.disabled = true;
-    render();
-    Array.prototype.forEach.call(line.children, function (b) { b.classList.add(correct ? "ok" : "bad"); });
-    Array.prototype.forEach.call(document.querySelectorAll(".tile"), function (b) { b.disabled = true; });
+    if (hasModes) {
+      Array.prototype.forEach.call(modeBox.querySelectorAll("button"), function (b) { b.disabled = true; });
+    }
+    if (mode === "say") {
+      sayInput.readOnly = true;
+      sayInput.blur();                                  // close the keyboard
+      sayInput.classList.add(correct ? "ok" : "bad");   // the text stays as it was, only the colour changes
+    } else {
+      render();
+      Array.prototype.forEach.call(line.children, function (b) { b.classList.add(correct ? "ok" : "bad"); });
+      Array.prototype.forEach.call(document.querySelectorAll(".tile"), function (b) { b.disabled = true; });
+    }
     showResult(correct);
   }
 
   checkBtn.addEventListener("click", function () {
-    finish(lower(picked.map(function (t) { return t.text; })) === lower(data.answer));
+    if (mode === "say") finish(spokenWords(sayInput.value).join(" ") === spokenWords(data.english).join(" "));
+    else finish(lower(picked.map(function (t) { return t.text; })) === lower(data.answer));
   });
   showBtn.addEventListener("click", function () { finish(false); });
+
+  if (hasModes) {
+    sayInput.addEventListener("input", updateCheck);
+    modeBox.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("button[data-mode]") : null;
+      if (!btn || locked) return;
+      setMode(btn.getAttribute("data-mode"), true);
+      if (mode === "say") sayInput.focus();             // inside the tap, so the keyboard opens
+    });
+    setMode(loadMode(), false);
+  }
 
   render();
 })();

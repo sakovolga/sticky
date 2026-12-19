@@ -203,6 +203,13 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .tile.ok { background: #c8e6c9; border-color: #66bb6a; }
 .tile.bad { background: #ffcdd2; border-color: #e57373; }
 .tile:disabled { cursor: default; color: var(--ink); }
+#mode { margin: 0 0 12px; }
+.say-input { display: block; width: 100%; box-sizing: border-box; min-height: 96px; padding: 12px; resize: none;
+             font: inherit; font-size: 1.1rem; color: var(--ink);   /* 16px or more: iOS does not zoom the page */
+             background: #fff; border: 2px solid var(--accent); border-radius: 12px; }
+.say-input:focus { outline: none; }
+.say-input.ok { background: #c8e6c9; border-color: #66bb6a; }
+.say-input.bad { background: #ffcdd2; border-color: #e57373; }
 .feedback { margin: 12px 0 0; }
 .fb-title { margin: 0; font-size: 1.15rem; font-weight: 700; }
 .fb-title.ok { color: #2e7d32; }
