@@ -26,14 +26,3 @@ def start_learning(word):
 
     db.set_status(word, "learning")
     return {"ok": True, "status": "learning", "error": None}
-
-
-def stop_learning(word):
-    """Status 'learning' -> 'new'. The saved sentences stay."""
-    card = db.get_word_card(word)
-    if card is None:
-        return {"ok": False, "status": None, "error": "not_in_dictionary"}
-    if card["status"] == "learning":
-        db.set_status(word, "new")
-        return {"ok": True, "status": "new", "error": None}
-    return {"ok": True, "status": card["status"], "error": None}

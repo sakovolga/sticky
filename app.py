@@ -43,6 +43,12 @@ def lookup_word():
 def add_word():
     translation = request.form.get("translation", "").strip()[:200]
     result = search.add_to_dictionary(request.form.get("word", ""), translation)
+    result["learning"] = None   # None = just added; True / False = "Learn" was pressed and worked / failed
+    if result["status"] == "added" and request.form.get("action") == "learn":
+        started = learn.start_learning(result["card"]["word"])   # one Claude request: 5 sentences
+        result["learning"] = started["ok"]
+        if started["ok"]:
+            result["card"] = db.get_word_card(result["card"]["word"])   # now with status and progress
     return render_template("_lookup.html", result=result)
 
 
@@ -166,31 +172,6 @@ LEARN_ERRORS = {
     "unavailable": "Could not create sentences right now. Try again in a minute.",
     "not_in_dictionary": "This word is not in your dictionary.",
 }
-
-
-def learn_response(action):
-    """Run start/stop learning and answer with the small _learn.html fragment.
-    On the word page (page=1) a successful action reloads the whole page (HX-Refresh),
-    so that the sentences block and the buttons are shown fresh."""
-    word = search.normalize_word(request.form.get("word", ""))
-    on_page = request.form.get("page") == "1"
-    result = action(word)
-    resp = make_response(render_template(
-        "_learn.html", learn_word=word, learn_status=result["status"] or "new",
-        learn_error=LEARN_ERRORS.get(result["error"]), on_page=on_page))
-    if on_page and result["ok"]:
-        resp.headers["HX-Refresh"] = "true"
-    return resp
-
-
-@app.route("/learn", methods=["POST"])
-def learn_word():
-    return learn_response(learn.start_learning)
-
-
-@app.route("/stop", methods=["POST"])
-def stop_word():
-    return learn_response(learn.stop_learning)
 
 
 # ---- status switch on the word page ----

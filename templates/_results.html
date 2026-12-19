@@ -1,18 +1,14 @@
 {% if saved %}
   <p class="label">In your dictionary</p>
-  <div class="card-wrap">
-    {% set card = saved %}
-    {% include "_card.html" %}
-    {% set learn_word = saved.word %}{% set learn_status = saved.status %}
-    {% include "_learn.html" %}
-  </div>
+  {% set card = saved %}
+  {% include "_card.html" %}
   <a class="open" href="/word/{{ saved.word|urlencode }}">Open word page &rarr;</a>
 {% endif %}
 
 {% if matches %}
   <ul class="cards">
     {% for w in matches %}
-      <li class="sticky {{ w.word|color }}{% if w.level %} has-level{% endif %}">
+      <li class="sticky {{ w.word|color }}">
         {% if w.level %}<small class="level">{{ w.level }}</small>{% endif %}
         <a href="/word/{{ w.word|urlencode }}">
           <b>{{ w.word }}</b>
@@ -20,15 +16,13 @@
           {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
             {% if w.status == "learning" %}{% set progress = w.progress %}{% include "_progress.html" %}{% endif %}
         </a>
-        {% set learn_word = w.word %}{% set learn_status = w.status %}
-        {% include "_learn.html" %}
       </li>
     {% endfor %}
   </ul>
 {% endif %}
 
 {% if query and not saved %}
-  <button class="btn block" type="button" hx-get="/lookup?q={{ query|urlencode }}" hx-target="#results">
+  <button class="btn block" type="button" hx-get="/lookup?q={{ query|urlencode }}" hx-target="#results" hx-indicator="#busy">
     Look up "{{ query }}" online
   </button>
 {% endif %}

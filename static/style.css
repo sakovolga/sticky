@@ -48,7 +48,8 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 
 .actions { display: grid; gap: 12px; margin-top: 16px; }
 .actions .btn { margin-top: 0; }
-.actions .btn.danger { margin-top: 16px; }   /* extra gap: Delete far from Edit */
+.actions .btn.danger { margin-top: 16px; }
+.actions.two { grid-template-columns: 1fr 1fr; }   /* two buttons side by side */   /* extra gap: Delete far from Edit */
 
 /* ---- search bar ---- */
 .searchbar { display: flex; gap: 8px; align-items: stretch; }
@@ -67,6 +68,15 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .open { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
         min-height: 48px; margin: 10px 0; border: 2px solid var(--accent); border-radius: 12px;
         color: #6b5600; font-weight: 600; text-decoration: none; }
+
+/* ---- "Claude is working" indicator (shown by htmx while a lookup / add request runs) ---- */
+.busy { display: none; align-items: center; gap: 10px; margin: 14px 0 0; color: var(--muted); font-weight: 600; }
+.busy.htmx-request, .searchbar.htmx-request + .busy { display: flex; }
+.spinner { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%;
+           border: 3px solid rgba(0, 0, 0, .15); border-top-color: #8a6d00; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* old results fade while a new request runs */
+.searchbar.htmx-request ~ #results, .busy.htmx-request ~ #results { opacity: .4; pointer-events: none; }
 
 /* ---- stickies: colored note, rounded bottom-right corner ---- */
 .sticky { --note: #fff59d; position: relative; padding: 12px 14px;
@@ -120,34 +130,7 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .sticky .level { position: absolute; top: 10px; right: 12px; padding: 2px 8px; border-radius: 10px;
                  background: rgba(255, 255, 255, .7); color: #555; font-size: 0.75rem; font-weight: 700; }
 
-/* ---- Learn icon (neutral, right side of a card) ---- */
-.learn-box { position: relative; flex: none; width: 44px; height: 44px; }
-.has-level .learn-box { margin-top: 20px; }          /* sits below the level badge */
-.learn-box form { margin: 0; }
-.learn-ico, .learn-state { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-                           box-sizing: border-box; padding: 0; border: 0; border-radius: 50%;
-                           background: transparent; color: rgba(0, 0, 0, .55); }
-.learn-ico { border: 2px solid rgba(0, 0, 0, .35); cursor: pointer; touch-action: manipulation; }
-.learn-ico:active { background: rgba(0, 0, 0, .1); }
-.learn-ico { color: rgba(0, 0, 0, .7); }
-.learn-state { border: 2px solid rgba(0, 0, 0, .35); color: rgba(0, 0, 0, .7); }
-.sticky .learn-state { display: flex; }   /* beats ".sticky span { display: block }" */
-.learn-ico .ico-idle { display: flex; }
-.learn-ico .ico-busy { display: none; animation: spin .8s linear infinite; }
-.learn-box form.htmx-request .ico-idle { display: none; }   /* htmx puts .htmx-request on the form while waiting */
-.learn-box form.htmx-request .ico-busy { display: block; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.learn-error { position: absolute; right: 0; top: 100%; z-index: 5; width: 220px; margin: 4px 0 0; padding: 8px 10px;
-               background: #fff; border: 2px dashed var(--accent); border-radius: 10px;
-               color: var(--ink); font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
-
-/* a big card (word page, search result) carries the icon inside, under the level badge */
-.card-wrap { position: relative; margin: 12px 0; }
-.card-wrap > .card { margin: 0; }
-.card-wrap > .learn-box { position: absolute; top: 40px; right: 10px; margin: 0; }
-.card-wrap .card h3, .card-wrap .card .translation, .card-wrap .card .meaning:first-of-type { padding-right: 52px; }
-
-/* ---- All / Learning switch ---- */
+/* ---- New / Learning / Known switch ---- */
 .seg { display: flex; gap: 4px; padding: 4px; margin: 8px 0; background: rgba(0, 0, 0, .06); border-radius: 12px; }
 .seg a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px;
          border-radius: 9px; color: var(--muted); font-weight: 600; text-decoration: none; }

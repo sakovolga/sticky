@@ -4,11 +4,14 @@
   <p class="label">Preview, not saved yet</p>
   {% set card = result.card %}
   {% include "_card.html" %}
-  <form hx-post="/add" hx-target="#results">
+  <form hx-post="/add" hx-target="#results" hx-indicator="#busy" hx-disabled-elt="find button">
     <input type="hidden" name="word" value="{{ card.word }}">
     <input class="search tr-input" type="text" name="translation" placeholder="Translation (optional)"
            value="{{ card.translation or '' }}" maxlength="200" autocomplete="off">
-    <button class="btn block" type="submit">Add to my dictionary</button>
+    <div class="actions two">
+      <button class="btn block ghost" type="submit" name="action" value="add">Add to my dictionary</button>
+      <button class="btn block" type="submit" name="action" value="learn">Learn</button>
+    </div>
   </form>
 
 {% elif status == "saved" %}
@@ -18,9 +21,12 @@
   <a class="open" href="/word/{{ card.word|urlencode }}">Open word page &rarr;</a>
 
 {% elif status == "added" %}
-  <p class="label ok">Added to your dictionary ✓</p>
+  <p class="label ok">{% if result.learning %}Added and moved to Learning ✓{% else %}Added to your dictionary ✓{% endif %}</p>
   {% set card = result.card %}
   {% include "_card.html" %}
+  {% if result.learning == false %}
+    <p class="msg">Could not create the sentences right now, so the word was saved as New. Open the word page and set its status to Learning to try again.</p>
+  {% endif %}
   <a class="open" href="/word/{{ card.word|urlencode }}">Open word page &rarr;</a>
   <p class="hint" id="total" hx-swap-oob="true">Words in your dictionary: {{ result.total }}</p>
 

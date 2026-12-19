@@ -12,6 +12,8 @@
               onclick="var i=this.previousElementSibling; i.value=''; i.dispatchEvent(new Event('input')); document.getElementById('results').innerHTML=''; i.focus();">&times;</button>
     </div>
   </form>
+  <!-- Shown by htmx while a lookup / add request is running (see .busy in style.css) -->
+  <div id="busy" class="busy" role="status" aria-live="polite"><i class="spinner"></i><span>Claude is working... a few seconds</span></div>
   <div id="results"></div>
   <p class="hint" id="total">Words in your dictionary: {{ total }}</p>
 {% endblock %}

@@ -12,7 +12,7 @@
   {% if words %}
     <ul class="cards">
       {% for w in words %}
-        <li class="sticky {{ w.word|color }}{% if w.level %} has-level{% endif %}">
+        <li class="sticky {{ w.word|color }}">
           {% if w.level %}<small class="level">{{ w.level }}</small>{% endif %}
           <a href="/word/{{ w.word|urlencode }}">
             <b>{{ w.word }}</b>
@@ -20,13 +20,11 @@
             {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
             {% if w.status == "learning" %}{% set progress = w.progress %}{% include "_progress.html" %}{% endif %}
           </a>
-          {% set learn_word = w.word %}{% set learn_status = w.status %}
-          {% include "_learn.html" %}
         </li>
       {% endfor %}
     </ul>
   {% elif show == "learning" %}
-    <p class="hint">No words in learning yet. Tap "Learn" on a word.</p>
+    <p class="hint">No words in learning yet. Use "Learn" on a new word, or set its status to Learning on the word page.</p>
   {% elif show == "known" %}
     <p class="hint">No known words yet. A word moves here after 5/5 in Practice, or when you set its status to Known.</p>
   {% else %}
