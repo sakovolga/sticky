@@ -194,15 +194,6 @@
     if (window.speak) window.speak(data.english);
     checkBtn.disabled = true;
     showBtn.disabled = true;
-    if (!correct) {
-      // show the right order in the answer line, wrong guess is replaced
-      var used = {};
-      picked = data.answer.map(function (word) {
-        var tile = tiles.filter(function (t) { return !used[t.id] && t.text.toLowerCase() === word.toLowerCase(); })[0];
-        used[tile.id] = true;
-        return tile;
-      });
-    }
     render();
     Array.prototype.forEach.call(line.children, function (b) { b.classList.add(correct ? "ok" : "bad"); });
     Array.prototype.forEach.call(document.querySelectorAll(".tile"), function (b) { b.disabled = true; });
