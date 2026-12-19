@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Settings - Sticky{% endblock %}
+{% block content %}
+  <h2>Voice</h2>
+  <p class="hint">Tap a voice to choose it and hear it. The voices come from your phone and the choice is saved on this device.</p>
+
+  <div id="voices" class="voices"></div>
+  <p id="voices-msg" class="hint"></p>
+  <p class="hint">Want more voices? On iPhone: Settings, Accessibility, Spoken Content, Voices. Downloaded English voices appear here.</p>
+
+  <script defer src="{{ asset('settings.js') }}"></script>
+{% endblock %}

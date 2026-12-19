@@ -230,6 +230,12 @@ def practice_answer():
     return jsonify(ok=True, **result)
 
 
+@app.route("/settings")
+def settings_page():
+    """Voice choice. Everything happens in the browser (static/settings.js), nothing is stored on the server."""
+    return render_template("settings.html")
+
+
 @app.route("/offline")
 def offline():
     """Shown by the service worker when the network is unavailable."""

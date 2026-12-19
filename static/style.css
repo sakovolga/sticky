@@ -88,6 +88,17 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .cards .sticky .speak { margin-top: 22px; }   /* below the level badge */
 .no-speech .speak { display: none; }          /* browser without speech support */
 
+/* ---- Settings: voice list ---- */
+.voices { display: grid; gap: 8px; margin: 12px 0; }
+.voice-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box;
+             min-height: 52px; padding: 10px 14px; font: inherit; font-size: 1rem; color: var(--ink); text-align: left;
+             background: #fff; border: 2px solid var(--accent); border-radius: 12px; cursor: pointer;
+             touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.voice-row small { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+.voice-row.on { background: var(--accent); }
+.voice-row.on small { color: var(--ink); }
+.voice-row:active { background: rgba(245, 216, 74, .5); }
+
 /* ---- stickies: colored note, rounded bottom-right corner ---- */
 .sticky { --note: #fff59d; position: relative; padding: 12px 14px;
           border-radius: 4px 4px 14px 4px; background: var(--note);
