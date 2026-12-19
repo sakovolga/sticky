@@ -116,12 +116,13 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .translation { margin: 0 0 4px; font-size: 1.15rem; font-weight: 600; }
 .tr-input { margin-top: 10px; padding: 12px; font-size: 1rem; }
 
-/* ---- level badge: small pill right after the word ---- */
-.sticky .level { display: inline-block; vertical-align: middle; margin-left: 4px; padding: 2px 8px; border-radius: 10px;
+/* ---- level badge (top right corner of a sticky) ---- */
+.sticky .level { position: absolute; top: 10px; right: 12px; padding: 2px 8px; border-radius: 10px;
                  background: rgba(255, 255, 255, .7); color: #555; font-size: 0.75rem; font-weight: 700; }
 
 /* ---- Learn icon (neutral, right side of a card) ---- */
-.learn-box { position: relative; flex: none; width: 44px; height: 44px; }   /* the icon is centered vertically in lists */
+.learn-box { position: relative; flex: none; width: 44px; height: 44px; }
+.has-level .learn-box { margin-top: 20px; }          /* sits below the level badge */
 .learn-box form { margin: 0; }
 .learn-ico, .learn-state { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
                            box-sizing: border-box; padding: 0; border: 0; border-radius: 50%;
@@ -140,10 +141,10 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
                background: #fff; border: 2px dashed var(--accent); border-radius: 10px;
                color: var(--ink); font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
 
-/* a big card (word page, search result) carries the icon inside, top right */
+/* a big card (word page, search result) carries the icon inside, under the level badge */
 .card-wrap { position: relative; margin: 12px 0; }
 .card-wrap > .card { margin: 0; }
-.card-wrap > .learn-box { position: absolute; top: 10px; right: 10px; margin: 0; }
+.card-wrap > .learn-box { position: absolute; top: 40px; right: 10px; margin: 0; }
 .card-wrap .card h3, .card-wrap .card .translation, .card-wrap .card .meaning:first-of-type { padding-right: 52px; }
 
 /* ---- All / Learning switch ---- */

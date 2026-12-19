@@ -1,10 +1,10 @@
 {# Needs: learn_word, learn_status; optional: learn_error, on_page #}
 <div class="learn-box">
   {% if learn_status == "learning" %}
-    <!-- "in progress" icon: a half-filled circle -->
+    <!-- "in progress" icon: a growth chart -->
     <span class="learn-state" role="img" aria-label="Learning" title="Learning">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <circle cx="12" cy="12" r="5.5"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 21h18"/><path d="M6 21v-7M12 21v-6M17 21v-11"/><path d="M3 14l5-5 4 3 8-8"/><path d="M15 4h5v5"/>
       </svg>
     </span>
   {% elif learn_status == "known" %}
