@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, jsonify, make_response, redirect, render_template, request, send_from_directory, url_for
 
 import db
@@ -12,6 +14,17 @@ app = Flask(__name__)
 db.init_db()
 
 STICKY_COLORS = 6  # keep in sync with .c0 ... .c5 in static/style.css
+
+
+@app.template_global("asset")
+def asset(filename):
+    """URL of a static file with ?v=<modification time>: after an update the phone must not reuse an old copy."""
+    path = os.path.join(app.static_folder, filename)
+    try:
+        version = int(os.path.getmtime(path))
+    except OSError:
+        version = 0
+    return url_for("static", filename=filename, v=version)
 
 
 @app.template_filter("color")

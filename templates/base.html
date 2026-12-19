@@ -5,7 +5,7 @@
   <!-- viewport-fit=cover lets the page use the whole screen; safe-area padding in CSS keeps content clear of the notch / home indicator -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}Sticky{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ asset('style.css') }}">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <meta name="theme-color" content="#f5d84a">
   <meta name="apple-mobile-web-app-capable" content="yes">

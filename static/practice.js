@@ -38,39 +38,18 @@
   var DRAG_START = 8;        // px the finger must move before a tap becomes a drag
   var suppressClickUntil = 0;
 
-  function attachDrag(btn, tile) {
-    var pid = null, startX = 0, startY = 0, drag = null;
+  var active = null;   // the gesture in progress: {id, startX, startY, btn, drag}
 
+  function attachDrag(btn, tile) {
     btn.addEventListener("pointerdown", function (e) {
       suppressClickUntil = 0;   // a new touch is a new gesture: only the click right after a drag is ignored
-      if (locked || pid !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
-      pid = e.pointerId; startX = e.clientX; startY = e.clientY; drag = null;
-      btn.setPointerCapture(pid);   // keep getting events even when the finger leaves the tile
-    });
-
-    btn.addEventListener("pointermove", function (e) {
-      if (e.pointerId !== pid) return;
-      if (!drag) {
-        if (Math.abs(e.clientX - startX) < DRAG_START && Math.abs(e.clientY - startY) < DRAG_START) return;
-        drag = startDrag(btn, e);
-      }
-      moveDrag(drag, btn, e);
-    });
-
-    btn.addEventListener("pointerup", function (e) {
-      if (e.pointerId !== pid) return;
-      pid = null;
-      if (drag) {
-        suppressClickUntil = Date.now() + 400;   // a drag must not also count as a tap
-        finishDrag(drag);
-        drag = null;
-      }
-    });
-
-    btn.addEventListener("pointercancel", function (e) {
-      if (e.pointerId !== pid) return;
-      pid = null;
-      if (drag) { drag.ghost.remove(); drag = null; render(); }   // put everything back as it was
+      if (locked || active || (e.pointerType === "mouse" && e.button !== 0)) return;
+      active = { id: e.pointerId, startX: e.clientX, startY: e.clientY, btn: btn, drag: null };
+      // Listen on the document, not on the tile: moving a tile inside the line makes the browser
+      // drop the pointer capture of that tile, and its own events would stop arriving.
+      document.addEventListener("pointermove", onMove);
+      document.addEventListener("pointerup", onUp);
+      document.addEventListener("pointercancel", onCancel);
     });
 
     // click = tap (also keyboard Enter / Space)
@@ -78,6 +57,39 @@
       if (Date.now() < suppressClickUntil) return;
       toggle(tile);
     });
+  }
+
+  function stopTracking() {
+    document.removeEventListener("pointermove", onMove);
+    document.removeEventListener("pointerup", onUp);
+    document.removeEventListener("pointercancel", onCancel);
+    active = null;
+  }
+
+  function onMove(e) {
+    if (!active || e.pointerId !== active.id) return;
+    if (!active.drag) {
+      if (Math.abs(e.clientX - active.startX) < DRAG_START && Math.abs(e.clientY - active.startY) < DRAG_START) return;
+      active.drag = startDrag(active.btn, e);
+    }
+    moveDrag(active.drag, active.btn, e);
+  }
+
+  function onUp(e) {
+    if (!active || e.pointerId !== active.id) return;
+    var drag = active.drag;
+    stopTracking();
+    if (drag) {
+      suppressClickUntil = Date.now() + 400;   // a drag must not also count as a tap
+      finishDrag(drag);
+    }
+  }
+
+  function onCancel(e) {
+    if (!active || e.pointerId !== active.id) return;
+    var drag = active.drag;
+    stopTracking();
+    if (drag) { drag.ghost.remove(); render(); }   // put everything back as it was
   }
 
   function startDrag(btn, e) {

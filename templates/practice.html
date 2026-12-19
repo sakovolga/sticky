@@ -24,7 +24,7 @@
     <a class="btn block" id="next" href="/practice" hidden>Next</a>
 
     <script type="application/json" id="ex-data">{{ {"word": ex.word, "english": ex.english, "answer": ex.answer, "tiles": ex.tiles}|tojson }}</script>
-    <script src="{{ url_for('static', filename='practice.js') }}"></script>
+    <script src="{{ asset('practice.js') }}"></script>
   {% else %}
     <h2>All done for today ✓</h2>
     {% if next_wait %}
