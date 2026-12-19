@@ -50,8 +50,8 @@ def add_word():
 def words_list():
     show = request.args.get("show")
     if show not in ("learning", "known"):
-        show = "all"
-    words_found = db.list_all_words(None if show == "all" else show)
+        show = "new"   # default tab: only words that are not in learning yet
+    words_found = db.list_all_words(show)
     return render_template("words.html", words=words_found, show=show)
 
 

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ card.word }} - Sticky{% endblock %}
 {% block content %}
-  <p><a href="/words" class="back">&larr; All words</a></p>
+  <p><a href="/words" class="back">&larr; Words</a></p>
   <div class="big card-wrap">
     {% include "_card.html" %}
     {% set learn_word = card.word %}{% set learn_status = card.status %}{% set on_page = true %}
