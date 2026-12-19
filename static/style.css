@@ -78,6 +78,16 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 /* old results fade while a new request runs */
 .searchbar.htmx-request ~ #results, .busy.htmx-request ~ #results { opacity: .4; pointer-events: none; }
 
+/* ---- speaker button (pronounce a word) ---- */
+.speak { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
+         width: 40px; height: 40px; padding: 0; vertical-align: middle;
+         border: 2px solid rgba(0, 0, 0, .3); border-radius: 50%; background: transparent; color: rgba(0, 0, 0, .7);
+         cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.speak:active { background: rgba(0, 0, 0, .12); }
+.card h3 .speak { width: 36px; height: 36px; margin-left: 6px; }
+.cards .sticky .speak { margin-top: 22px; }   /* below the level badge */
+.no-speech .speak { display: none; }          /* browser without speech support */
+
 /* ---- stickies: colored note, rounded bottom-right corner ---- */
 .sticky { --note: #fff59d; position: relative; padding: 12px 14px;
           border-radius: 4px 4px 14px 4px; background: var(--note);

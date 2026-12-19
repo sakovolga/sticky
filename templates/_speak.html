@@ -1,0 +1,4 @@
+{# Needs: speak_text. The click is handled by static/speak.js (works for htmx-loaded content too). #}
+<button class="speak" type="button" data-text="{{ speak_text }}" aria-label="Pronounce {{ speak_text }}" title="Pronounce">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+</button>

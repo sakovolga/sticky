@@ -190,6 +190,8 @@
   function finish(correct) {
     if (locked) return;
     locked = true;
+    // Must run right here, inside the tap on Check: iOS blocks speech that starts later (after the save request).
+    if (window.speak) window.speak(data.english);
     checkBtn.disabled = true;
     showBtn.disabled = true;
     if (!correct) {

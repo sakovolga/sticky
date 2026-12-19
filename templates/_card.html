@@ -1,6 +1,7 @@
 <article class="sticky card {{ card.word|color }}">
   {% if card.level %}<small class="level">{{ card.level }}</small>{% endif %}
-  <h3>{{ card.word }}{% if card.phonetic %} <small>{{ card.phonetic }}</small>{% endif %}</h3>
+  <h3>{{ card.word }}{% if card.phonetic %} <small>{{ card.phonetic }}</small>{% endif %}
+    {% set speak_text = card.word %}{% include "_speak.html" %}</h3>
   {% if card.translation %}<p class="translation">{{ card.translation }}</p>{% endif %}
   {% for m in card.meanings %}
     <div class="meaning">

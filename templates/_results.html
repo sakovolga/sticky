@@ -16,6 +16,7 @@
           {% if w.definition %}<span>{{ w.definition }}</span>{% endif %}
             {% if w.status == "learning" %}{% set progress = w.progress %}{% include "_progress.html" %}{% endif %}
         </a>
+        {% set speak_text = w.word %}{% include "_speak.html" %}
       </li>
     {% endfor %}
   </ul>
