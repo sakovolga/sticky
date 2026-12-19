@@ -3,7 +3,7 @@
 // - Always asks the network first, so you never see stale words or stale CSS while online.
 // - Word data is NOT cached: when offline you see the offline page instead of old data.
 // Bump CACHE_NAME whenever you change the precached files below.
-const CACHE_NAME = "sticky-v9";
+const CACHE_NAME = "sticky-v10";
 const PRECACHE = [
   "/offline",
   "/static/style.css",

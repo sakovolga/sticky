@@ -174,6 +174,11 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
         box-shadow: 0 2px 0 rgba(0, 0, 0, .12); cursor: pointer; touch-action: manipulation;
         -webkit-user-select: none; user-select: none; transition: scale .08s ease-out; }
 .tile:active { scale: 0.96; }
+/* tiles in the answer line can be dragged: the finger must move the tile, not scroll the page */
+#answer .tile { touch-action: none; -webkit-touch-callout: none; }
+.tile.dragging { opacity: .3; }
+.tile.ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .95;
+              box-shadow: 0 6px 14px rgba(0, 0, 0, .25); scale: 1.05; }
 .tile.ok { background: #c8e6c9; border-color: #66bb6a; }
 .tile.bad { background: #ffcdd2; border-color: #e57373; }
 .tile:disabled { cursor: default; color: var(--ink); }
