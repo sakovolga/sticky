@@ -8,7 +8,7 @@
 {% if matches %}
   <ul class="cards">
     {% for w in matches %}
-      <li class="sticky {{ w.word|color }}">
+      <li class="sticky {{ w.word|color }}" style="--peel: {{ peel(w.status, w.progress) }}px">
         {% if w.level %}<small class="level">{{ w.level }}</small>{% endif %}
         <a href="/word/{{ w.word|urlencode }}">
           <b>{{ w.word }}</b>

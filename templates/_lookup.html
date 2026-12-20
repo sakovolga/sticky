@@ -3,13 +3,13 @@
 {% if status == "preview" %}
   <p class="label">Preview, not saved yet</p>
   {% set card = result.card %}
-  {% include "_card.html" %}
+  <div class="preview">{% include "_card.html" %}</div>
   <form hx-post="/add" hx-target="#results" hx-indicator="#busy" hx-disabled-elt="find button">
     <input type="hidden" name="word" value="{{ card.word }}">
     <input class="search tr-input" type="text" name="translation" placeholder="Translation (optional)"
            value="{{ card.translation or '' }}" maxlength="200" autocomplete="off">
     <div class="actions two">
-      <button class="btn block ghost" type="submit" name="action" value="add">Add to my dictionary</button>
+      <button class="btn block ghost" type="submit" name="action" value="add">Add to Dictionary</button>
       <button class="btn block" type="submit" name="action" value="learn">Learn</button>
     </div>
   </form>

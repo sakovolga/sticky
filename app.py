@@ -141,6 +141,15 @@ def sticky_color(word):
     return "c%d" % (sum(ord(ch) for ch in word) % STICKY_COLORS)
 
 
+@app.template_global("peel")
+def peel_px(status, progress):
+    """Size (px) of the peeling corner of a sticky: flat when the word is known, fully peeling at 0/5.
+    Unknown values (e.g. a card that is only a preview) count as a new word."""
+    if status == "known":
+        return 0
+    return (5 - int(progress or 0)) * 4
+
+
 @app.route("/")
 def index():
     return render_template("index.html", total=db.count_words())

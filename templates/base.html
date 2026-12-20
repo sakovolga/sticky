@@ -7,7 +7,9 @@
   <title>{% block title %}Sticky{% endblock %}</title>
   <link rel="stylesheet" href="{{ asset('style.css') }}">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-  <meta name="theme-color" content="#f5d84a">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5d84a" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d1b16" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Sticky">

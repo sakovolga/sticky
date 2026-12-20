@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ card.word }} - Sticky{% endblock %}
 {% block content %}
-  <p><a href="/words" class="back">&larr; Words</a></p>
+  <div class="topbar">
+    <p><a href="/words" class="back">&larr; Words</a></p>
+    <a class="back" href="/word/{{ card.word|urlencode }}/edit">Edit</a>
+  </div>
   <div class="big">
     {% include "_card.html" %}
   </div>
@@ -29,9 +32,6 @@
     <p id="status-msg" class="hint">{% if not sentences %}The first time, Learning creates practice sentences (a few seconds).{% endif %}</p>
   </section>
 
-  <div class="actions">
-    <a class="btn block" href="/word/{{ card.word|urlencode }}/edit">Edit</a>
-    <!-- Delete is far from Edit and has its own color, so it is hard to hit by accident. -->
-    <a class="btn block danger" href="/word/{{ card.word|urlencode }}/delete">Delete</a>
-  </div>
+  <!-- Delete is quiet and far from the content, so it is hard to hit by accident. -->
+  <a class="btn block quiet" href="/word/{{ card.word|urlencode }}/delete">Delete Word</a>
 {% endblock %}

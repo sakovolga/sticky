@@ -1,9 +1,39 @@
-:root { --page: #fffdf0; --ink: #333; --muted: #777; --accent: #f5d84a; --tabbar-h: 60px; }
+/* ---- design tokens: light by default, dark via prefers-color-scheme ---- */
+:root {
+  color-scheme: light dark;
+  --page: #fffdf0; --ink: #2b2a26; --muted: #666; --link: #7a5f00;
+  --accent: #f5d84a; --on-accent: #2b2a26;
+  --field: #fff; --edge: #8f8a78;            /* --edge: thin border of input fields (about 3.4:1 on the page) */
+  --bar: rgba(255, 253, 240, .92); --track: rgba(127, 127, 127, .16); --shadow: rgba(43, 42, 38, .2);
+  --ok: #2e7d32; --bad: #b71c1c; --ok-bg: #c8e6c9; --bad-bg: #ffcdd2; --ok-edge: #66bb6a; --bad-edge: #e57373;
+  --danger-bg: #ffcdd2; --danger-ink: #8e1b1b; --badge: #c62828;
+  /* text on sticky notes is always dark: the notes stay pastel in both themes */
+  --note-ink: #2b2a26; --note-ink2: #4a4740;
+  --n0: #fff59d; --n1: #ffcdd2; --n2: #c8e6c9; --n3: #bbdefb; --n4: #ffe0b2; --n5: #e1bee7;
+  --tabbar-h: 60px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1d1b16; --ink: #f4f0e4; --muted: #b9b4a6; --link: #f5d84a;
+    --field: #2a2721; --edge: #7d786a;
+    --bar: rgba(29, 27, 22, .92); --shadow: rgba(0, 0, 0, .55);
+    --ok: #81c784; --bad: #ef9a9a; --ok-bg: #2f4a31; --bad-bg: #5a2d2f; --ok-edge: #66bb6a; --bad-edge: #e57373;
+    --danger-bg: #4a2a2c; --danger-ink: #ffb4b4;
+    --n0: #ecdc7c; --n1: #e8b4bb; --n2: #b3d4b5; --n3: #a9c8ea; --n4: #efcf9f; --n5: #cfa8d8;
+  }
+}
+/* "Increase Contrast" setting of the device */
+@media (prefers-contrast: more) {
+  :root { --muted: var(--ink); --edge: var(--ink); --note-ink2: var(--note-ink); }
+  .sticky { outline: 1.5px solid var(--note-ink); }
+}
 
 * { -webkit-tap-highlight-color: transparent; }   /* no grey flash on tap */
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--page); }
 body { font-family: system-ui, sans-serif; background: var(--page); color: var(--ink); margin: 0; }
 a { color: inherit; }
+/* rounded display font for titles and words (SF Rounded on iPhone, no download) */
+h2, .sticky h3, .sticky b { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; }
 
 /* ---- page frame (safe-area = notch / rounded corners / home indicator) ---- */
 main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom));
@@ -15,9 +45,9 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 /* ---- bottom tab bar ---- */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex;
           padding-bottom: env(safe-area-inset-bottom);
-          background: rgba(255, 253, 240, .94);
+          background: var(--bar);
           -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-          border-top: 1px solid rgba(0, 0, 0, .1); }
+          border-top: 1px solid rgba(127, 127, 127, .3); }
 .tab { flex: 1; min-height: var(--tabbar-h); display: flex; flex-direction: column;
        align-items: center; justify-content: center; gap: 2px;
        text-decoration: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
@@ -25,18 +55,20 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
             width: 56px; height: 30px; border-radius: 15px; }
 .tab .ico { position: relative; }
 .tab .badge { position: absolute; top: -4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
-              border-radius: 9px; background: #e53935; color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
+              border-radius: 9px; background: var(--badge); color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
 .tab.active { color: var(--ink); }
-.tab.active .ico { background: var(--accent); }
+.tab.active .ico { background: var(--accent); color: var(--on-accent); }
 
-/* ---- buttons: big enough for a thumb ---- */
+/* ---- buttons: big enough for a thumb, filled, no outline ---- */
 .btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
        min-height: 48px; margin-top: 10px; padding: 0 18px; font: inherit; font-size: 1rem; font-weight: 600;
-       text-decoration: none; text-align: center; border: 2px solid transparent; border-radius: 12px;
-       background: var(--accent); color: var(--ink); cursor: pointer; }
+       text-decoration: none; text-align: center; border: 0; border-radius: 12px;
+       background: var(--accent); color: var(--on-accent); box-shadow: 0 1px 2px var(--shadow); cursor: pointer; }
 .btn.block { display: flex; width: 100%; }
-.btn.danger { background: #ffcdd2; color: #8e1b1b; }
-.btn.ghost { background: transparent; border-color: var(--accent); }
+.btn.danger { background: var(--danger-bg); color: var(--danger-ink); box-shadow: none; }
+.btn.ghost { background: rgba(245, 216, 74, .3); color: var(--ink); box-shadow: none; }   /* secondary: tinted */
+.btn.quiet { background: none; color: var(--danger-ink); box-shadow: none; }   /* destructive, low emphasis */
+@media (prefers-color-scheme: light) { .btn.quiet { color: #b3261e; } }
 
 /* press feedback; "scale" is separate from "transform", so the tilt of stickies is kept */
 .btn, .tab, .cards a, .open, .clear {
@@ -49,41 +81,45 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .actions { display: grid; gap: 12px; margin-top: 16px; }
 .actions .btn { margin-top: 0; }
 .actions .btn.danger { margin-top: 16px; }
-.actions.two { grid-template-columns: 1fr 1fr; }   /* two buttons side by side */   /* extra gap: Delete far from Edit */
+.actions.two { grid-template-columns: 1fr 1fr; }   /* two buttons side by side */
 
 /* ---- search bar ---- */
 .searchbar { display: flex; gap: 8px; align-items: stretch; }
 .search-wrap { position: relative; flex: 1; min-width: 0; }
-.search { width: 100%; box-sizing: border-box; min-height: 52px; padding: 12px; font-size: 1.1rem;
-          border: 2px solid var(--accent); border-radius: 12px; background: #fff; }
+.search { width: 100%; box-sizing: border-box; min-height: 52px; padding: 12px; font: inherit; font-size: 1.1rem; color: var(--ink);
+          border: 1.5px solid var(--edge); border-radius: 12px; background: var(--field); box-shadow: 0 1px 2px var(--shadow); }
 .search:focus { outline: none; }   /* no blue focus ring */
-.search-wrap .search { padding-right: 46px; }
-.clear { position: absolute; right: 8px; top: 50%; translate: 0 -50%;
-         width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
-         background: rgba(0, 0, 0, .1); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.search-wrap .search { padding-right: 52px; }
+/* the round grey "x" looks 28 px, but the tap area is 44 px */
+.clear { position: absolute; right: 4px; top: 50%; translate: 0 -50%;
+         width: 44px; height: 44px; padding: 0; border: 0;
+         background: radial-gradient(circle, rgba(127, 127, 127, .3) 13px, transparent 14px);
+         color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .search:placeholder-shown + .clear { display: none; }   /* hide the x when the field is empty */
 
 .hint { color: var(--muted); font-size: 0.9rem; }
-.back { display: inline-flex; align-items: center; min-height: 44px; color: #8a6d00; text-decoration: none; }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); text-decoration: none; }
+.topbar { display: flex; align-items: center; justify-content: space-between; }
+.topbar p { margin: 0; }
 .open { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-        min-height: 48px; margin: 10px 0; border: 2px solid var(--accent); border-radius: 12px;
-        color: #6b5600; font-weight: 600; text-decoration: none; }
+        min-height: 48px; margin: 10px 0; border-radius: 12px; background: rgba(245, 216, 74, .3);
+        color: var(--ink); font-weight: 600; text-decoration: none; }
 
 /* ---- "Claude is working" indicator (shown by htmx while a lookup / add request runs) ---- */
 .busy { display: none; align-items: center; gap: 10px; margin: 14px 0 0; color: var(--muted); font-weight: 600; }
 .busy.htmx-request, .searchbar.htmx-request + .busy { display: flex; }
 .spinner { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%;
-           border: 3px solid rgba(0, 0, 0, .15); border-top-color: #8a6d00; animation: spin .8s linear infinite; }
+           border: 3px solid rgba(127, 127, 127, .3); border-top-color: var(--link); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* old results fade while a new request runs */
 .searchbar.htmx-request ~ #results, .busy.htmx-request ~ #results { opacity: .4; pointer-events: none; }
 
-/* ---- speaker button (pronounce a word) ---- */
+/* ---- speaker button (pronounce a word); always sits on a sticky note ---- */
 .speak { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
          width: 40px; height: 40px; padding: 0; vertical-align: middle;
-         border: 2px solid rgba(0, 0, 0, .3); border-radius: 50%; background: transparent; color: rgba(0, 0, 0, .7);
+         border: 0; border-radius: 50%; background: rgba(255, 255, 255, .5); color: var(--note-ink);
          cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-.speak:active { background: rgba(0, 0, 0, .12); }
+.speak:active { background: rgba(255, 255, 255, .8); }
 .card h3 .speak { width: 36px; height: 36px; margin-left: 6px; }
 .cards .sticky .speak { margin-top: 22px; }   /* below the level badge */
 .no-speech .speak { display: none; }          /* browser without speech support */
@@ -92,55 +128,63 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .voices { display: grid; gap: 8px; margin: 12px 0; }
 .voice-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box;
              min-height: 52px; padding: 10px 14px; font: inherit; font-size: 1rem; color: var(--ink); text-align: left;
-             background: #fff; border: 2px solid var(--accent); border-radius: 12px; cursor: pointer;
+             background: var(--field); border: 1.5px solid var(--edge); border-radius: 12px; cursor: pointer;
              touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 .voice-row small { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
-.voice-row.on { background: var(--accent); }
-.voice-row.on small { color: var(--ink); }
+.voice-row.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.voice-row.on small { color: var(--on-accent); }
 .voice-row:active { background: rgba(245, 216, 74, .5); }
 
-/* ---- stickies: colored note, rounded bottom-right corner ---- */
-.sticky { --note: #fff59d; position: relative; padding: 12px 14px;
+/* ---- stickies: colored note; the bottom-right corner peels off the less the word is learned ---- */
+.sticky { --note: var(--n0); position: relative; padding: 12px 14px; color: var(--note-ink);
           border-radius: 4px 4px 14px 4px; background: var(--note);
-          box-shadow: 2px 3px 6px rgba(0, 0, 0, .15); }
-.c0 { --note: #fff59d; }  /* yellow */
-.c1 { --note: #ffcdd2; }  /* pink */
-.c2 { --note: #c8e6c9; }  /* green */
-.c3 { --note: #bbdefb; }  /* blue */
-.c4 { --note: #ffe0b2; }  /* orange */
-.c5 { --note: #e1bee7; }  /* purple */
+          box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 2px 4px 10px var(--shadow); }
+/* --peel is set in the template: 0 = flat (known), 20px = fully peeling (0/5) */
+.sticky::after { content: ""; position: absolute; right: 0; bottom: 0; width: var(--peel, 0px); height: var(--peel, 0px);
+                 border-radius: 0 0 14px 0; pointer-events: none;
+                 background: linear-gradient(to bottom right, rgba(0, 0, 0, .18) 50%, var(--page) 50%); }
+.c0 { --note: var(--n0); }  /* yellow */
+.c1 { --note: var(--n1); }  /* pink */
+.c2 { --note: var(--n2); }  /* green */
+.c3 { --note: var(--n3); }  /* blue */
+.c4 { --note: var(--n4); }  /* orange */
+.c5 { --note: var(--n5); }  /* purple */
 
 .cards { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; }
 .cards .sticky:nth-child(odd)  { transform: rotate(-0.5deg); }
 .cards .sticky:nth-child(even) { transform: rotate(0.4deg); }
-.cards .sticky { display: flex; align-items: center; gap: 8px; }   /* text on the left, learn icon on the right */
-.cards a { display: block; flex: 1; min-width: 0; padding: 4px 0; text-decoration: none; }
-.sticky b { display: block; font-size: 1.1rem; }
-.sticky span { display: block; color: #555; font-size: 0.95rem; }
-.sticky .tr { color: var(--ink); font-weight: 600; }
+.cards .sticky { display: flex; align-items: center; gap: 8px; }   /* text on the left, speaker on the right */
+.cards a { display: block; flex: 1; min-width: 0; padding: 4px 0; text-decoration: none; overflow-wrap: anywhere; }
+.sticky b { display: block; font-size: 1.15rem; }
+.sticky span { display: block; color: var(--note-ink2); font-size: 0.95rem; }
+.sticky .tr { color: var(--note-ink); font-weight: 600; }
 
 .card { margin: 12px 0; }
-.card h3 { margin: 0 0 6px; padding-right: 44px; font-size: 1.3rem; }
-.card small { font-weight: 400; color: #666; font-size: 0.95rem; }
+.card h3 { margin: 0 0 6px; padding-right: 44px; font-size: 1.3rem; overflow-wrap: anywhere; }
+.card small { font-weight: 400; color: var(--note-ink2); font-size: 0.95rem; }
 .big .card { padding: 20px 18px; }
 .big .card h3 { font-size: 1.9rem; }
 .meaning { margin-top: 10px; }
-.meaning em { color: #6b5600; font-size: 0.85rem; }
+.meaning em { color: var(--note-ink2); font-size: 0.85rem; }
 .meaning p { margin: 2px 0; }
-.example { color: #555; font-style: italic; }
-.syn { color: #555; font-size: 0.9rem; }
+.example { color: var(--note-ink2); font-style: italic; }
+.syn { color: var(--note-ink2); font-size: 0.9rem; }
+.preview .sticky { outline: 2px dashed var(--muted); outline-offset: 4px; }   /* not saved yet */
 
-.label { margin: 14px 0 0; font-size: 0.85rem; color: #8a6d00; }
-.label.ok { color: #2e7d32; }
-.msg { background: #fff; border: 2px dashed var(--accent); border-radius: 12px; padding: 12px; }
+.label { margin: 14px 0 0; font-size: 0.85rem; color: var(--link); }
+.label.ok { color: var(--ok); }
+.msg { background: var(--field); border: 2px dashed var(--accent); border-radius: 12px; padding: 12px; }
 
 /* ---- edit form ---- */
 .edit fieldset { border: 0; margin: 14px 0; }
 .edit legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
-.field { display: block; margin: 8px 0; font-size: 0.85rem; color: #555; }
+.field { display: block; margin: 8px 0; font-size: 0.85rem; color: var(--muted); }
+.sticky .field { color: var(--note-ink2); }
 .field input, .field textarea, .field select { display: block; width: 100%; box-sizing: border-box; margin-top: 3px;
     padding: 12px; font: inherit; font-size: 1rem; color: var(--ink);   /* 16px: iOS does not zoom the page on focus */
-    border: 1px solid rgba(0, 0, 0, .2); border-radius: 10px; background: rgba(255, 255, 255, .85); }
+    border: 1.5px solid var(--edge); border-radius: 10px; background: var(--field); }
+.sticky .field input, .sticky .field textarea, .sticky .field select {   /* fields on a pastel note stay light */
+    background: rgba(255, 255, 255, .85); color: #2b2a26; border-color: rgba(0, 0, 0, .35); }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 4px; font-size: 0.95rem; }
 .check input { width: 22px; height: 22px; }
 
@@ -149,34 +193,36 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 
 /* ---- level badge (top right corner of a sticky) ---- */
 .sticky .level { position: absolute; top: 10px; right: 12px; padding: 2px 8px; border-radius: 10px;
-                 background: rgba(255, 255, 255, .7); color: #555; font-size: 0.75rem; font-weight: 700; }
+                 background: rgba(255, 255, 255, .6); color: var(--note-ink2); font-size: 0.75rem; font-weight: 700; }
 
-/* ---- New / Learning / Known switch ---- */
-.seg { display: flex; gap: 4px; padding: 4px; margin: 8px 0; background: rgba(0, 0, 0, .06); border-radius: 12px; }
-.seg a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px;
-         border-radius: 9px; color: var(--muted); font-weight: 600; text-decoration: none; }
-.seg a.on { background: var(--accent); color: var(--ink); }
+/* ---- New / Learning / Known switch: tinted track, accent pill ---- */
+.seg { display: flex; gap: 4px; padding: 4px; margin: 8px 0; background: var(--track); border-radius: 14px; }
+.seg a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px;
+         border-radius: 10px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.seg a.on { background: var(--accent); color: var(--on-accent); }
 
 /* ---- generated sentences on the word page ---- */
-.sents { margin: 16px 0; padding: 4px 16px 8px; background: #fff; border: 2px dashed var(--accent); border-radius: 12px; }
+.sents { margin: 16px 0; padding: 4px 16px 8px; background: var(--field); border: 2px dashed var(--accent); border-radius: 12px; }
 .sents h3 { margin: 12px 0 0; font-size: 1.05rem; }
 .sents ol { margin: 8px 0 0; padding-left: 22px; }
 .sents li { margin: 0 0 12px; }
 .sents p { margin: 0; }
-.sents .en { color: #555; font-style: italic; }
+.sents .en { color: var(--muted); font-style: italic; }
 
-/* ---- progress (1/5) ---- */
-.prog { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+/* ---- progress (1/5): five segments and the number ---- */
+.prog { --off: rgba(127, 127, 127, .3); --on: var(--ink); --num: var(--muted);
+        display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.sticky .prog { --off: rgba(0, 0, 0, .18); --on: rgba(0, 0, 0, .6); --num: var(--note-ink2); }
 .prog-bar { display: flex; gap: 3px; }
-.prog-bar i { width: 18px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .15); }
-.prog-bar i.on { background: rgba(0, 0, 0, .55); }
-.prog-num { color: #555; font-size: 0.8rem; font-weight: 700; }
+.prog-bar i { width: 18px; height: 6px; border-radius: 3px; background: var(--off); }
+.prog-bar i.on { background: var(--on); }
+.prog-num { color: var(--num); font-size: 0.8rem; font-weight: 700; }
 
-/* ---- status switch on the word page (same look as the All / Learning switch) ---- */
+/* ---- status switch on the word page (same look as the New / Learning / Known switch) ---- */
 .seg button { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0;
-              border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+              border: 0; border-radius: 10px; background: transparent; color: var(--muted);
               font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
-.seg button.on { background: var(--accent); color: var(--ink); }
+.seg button.on { background: var(--accent); color: var(--on-accent); }
 .seg button:disabled { opacity: .6; }
 .status-box { margin: 16px 0; }
 .status-box h3 { margin: 0 0 4px; font-size: 1.05rem; }
@@ -187,12 +233,12 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .ex-head .prog { margin-top: 0; }
 .ex-head .hint { margin: 0; }
 .ex-ru { margin: 4px 0 16px; padding: 16px 18px; font-size: 1.3rem; font-weight: 600; }
-.tiles { display: flex; flex-wrap: wrap; gap: 8px; }
-.answer-line { min-height: 60px; padding: 8px 0; margin-bottom: 8px; border-bottom: 2px dashed rgba(0, 0, 0, .2); align-content: flex-start; }
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; }
+.answer-line { min-height: 60px; padding: 8px 0; margin-bottom: 8px; border-bottom: 2px dashed rgba(127, 127, 127, .4); align-content: flex-start; }
 #bank { min-height: 60px; margin-top: 12px; }
 .tile { min-height: 44px; padding: 0 14px; font: inherit; font-size: 1.05rem; color: var(--ink);
-        background: #fff; border: 2px solid rgba(0, 0, 0, .15); border-radius: 10px;
-        box-shadow: 0 2px 0 rgba(0, 0, 0, .12); cursor: pointer; touch-action: manipulation;
+        background: var(--field); border: 1.5px solid rgba(127, 127, 127, .45); border-radius: 10px;
+        box-shadow: 0 2px 0 rgba(127, 127, 127, .3); cursor: pointer; touch-action: manipulation;
         -webkit-user-select: none; user-select: none; transition: scale .08s ease-out; }
 .tile:active { scale: 0.96; }
 /* tiles in the answer line can be dragged: the finger must move the tile, not scroll the page */
@@ -200,19 +246,25 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .tile.dragging { opacity: .3; }
 .tile.ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .95;
               box-shadow: 0 6px 14px rgba(0, 0, 0, .25); scale: 1.05; }
-.tile.ok { background: #c8e6c9; border-color: #66bb6a; }
-.tile.bad { background: #ffcdd2; border-color: #e57373; }
+.tile.ok { background: var(--ok-bg); border-color: var(--ok-edge); }
+.tile.bad { background: var(--bad-bg); border-color: var(--bad-edge); }
 .tile:disabled { cursor: default; color: var(--ink); }
 #mode { margin: 0 0 12px; }
 .say-input { display: block; width: 100%; box-sizing: border-box; min-height: 96px; padding: 12px; resize: none;
              font: inherit; font-size: 1.1rem; color: var(--ink);   /* 16px or more: iOS does not zoom the page */
-             background: #fff; border: 2px solid var(--accent); border-radius: 12px; }
+             background: var(--field); border: 1.5px solid var(--edge); border-radius: 12px; }
 .say-input:focus { outline: none; }
-.say-input.ok { background: #c8e6c9; border-color: #66bb6a; }
-.say-input.bad { background: #ffcdd2; border-color: #e57373; }
+.say-input.ok { background: var(--ok-bg); border-color: var(--ok-edge); }
+.say-input.bad { background: var(--bad-bg); border-color: var(--bad-edge); }
 .feedback { margin: 12px 0 0; }
 .fb-title { margin: 0; font-size: 1.15rem; font-weight: 700; }
-.fb-title.ok { color: #2e7d32; }
-.fb-title.bad { color: #b71c1c; }
+.fb-title.ok { color: var(--ok); }
+.fb-title.bad { color: var(--bad); }
 .fb-sentence { margin: 4px 0; font-size: 1.1rem; }
 [hidden] { display: none !important; }
+
+/* "Reduce Motion": no press animations; the spinner just turns slower */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tab, .cards a, .open, .clear, .tile { transition: none; }
+  .spinner { animation-duration: 2.4s; }
+}
