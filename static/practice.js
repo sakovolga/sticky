@@ -214,7 +214,11 @@
           : "Progress: " + res.progress + "/5";
         buttons.hidden = true;
         nextBtn.hidden = false;
-      }).catch(function () {
+      }).catch(function (err) {
+        if (err && err.message === "HTTP 401") {
+          info.textContent = "You were signed out. Reload the page and sign in again.";
+          return;
+        }
         info.textContent = "Could not save the result. Check your connection and try again.";
         var retry = document.createElement("button");
         retry.type = "button";

@@ -1,6 +1,13 @@
+import hashlib
+import hmac
+import logging
 import os
+import secrets
+import time
+from datetime import timedelta
 
-from flask import Flask, jsonify, make_response, redirect, render_template, request, send_from_directory, url_for
+from flask import (Flask, jsonify, make_response, redirect, render_template, request, send_from_directory,
+                   session, url_for)
 
 import db
 import learn
@@ -9,6 +16,107 @@ import search
 from words import LEVELS
 
 app = Flask(__name__)
+log = logging.getLogger(__name__)
+
+# ---- access protection: one password for the whole site ----
+# The password is read from the environment variable STICKY_PASSWORD (never put it in the code).
+# Without it the site stays closed. A signed cookie keeps you signed in on the phone.
+
+
+def _load_secret_key():
+    """Key that signs the login cookie. Made once and kept in the file sticky.secret next to app.py
+    (not in Git), so you stay signed in after the server restarts."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sticky.secret")
+    key = secrets.token_hex(32)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)   # fails if the file already exists
+        with os.fdopen(fd, "w") as f:
+            f.write(key)
+        return key
+    except FileExistsError:
+        with open(path) as f:
+            return f.read().strip() or key
+    except OSError:
+        log.warning("Cannot write %s: you will be signed out when the server restarts", path)
+        return key
+
+
+app.secret_key = _load_secret_key()
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    # Secure = the cookie travels only over HTTPS. For local http:// testing set STICKY_INSECURE_COOKIE=1.
+    SESSION_COOKIE_SECURE=os.environ.get("STICKY_INSECURE_COOKIE") != "1",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=365),   # stay signed in on the phone
+)
+
+PUBLIC_ENDPOINTS = {"static", "service_worker", "offline", "login", "logout"}   # no private data in these
+
+
+def _password():
+    return os.environ.get("STICKY_PASSWORD", "")
+
+
+def _fingerprint(password):
+    """Stored in the cookie: when you change the password, every old sign-in stops working."""
+    return hashlib.sha256(("sticky:" + password).encode()).hexdigest()[:16]
+
+
+def _logged_in(password):
+    return hmac.compare_digest(str(session.get("pw", "")), _fingerprint(password))
+
+
+def _safe_next(value):
+    """Where to go after signing in: only paths inside this site."""
+    value = value or "/"
+    if not value.startswith("/") or value.startswith("//") or "\\" in value or value.startswith("/login"):
+        return "/"
+    return value
+
+
+@app.before_request
+def require_login():
+    if request.endpoint in PUBLIC_ENDPOINTS:
+        return None
+    password = _password()
+    if not password:
+        return make_response("The site is closed: the server has no STICKY_PASSWORD set.", 503)
+    if _logged_in(password):
+        return None
+    opens_page = (request.method == "GET" and "text/html" in request.headers.get("Accept", "")
+                  and not request.headers.get("HX-Request"))
+    if opens_page:
+        return redirect(url_for("login", next=request.full_path.rstrip("?")))
+    resp = make_response("Please sign in.", 401)       # live search (htmx) and practice answers get this
+    resp.headers["HX-Redirect"] = url_for("login")     # htmx then opens the sign-in page
+    return resp
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    password = _password()
+    if not password:
+        return make_response("The site is closed: the server has no STICKY_PASSWORD set.", 503)
+    target = _safe_next(request.values.get("next"))
+    if request.method == "POST":
+        given = request.form.get("password", "")
+        if hmac.compare_digest(given.encode(), password.encode()):
+            session.clear()
+            session["pw"] = _fingerprint(password)
+            session.permanent = True
+            return redirect(target)
+        time.sleep(1)    # slows down guessing
+        return render_template("login.html", error="Wrong password.", next=target), 401
+    if _logged_in(password):
+        return redirect(target)
+    return render_template("login.html", error=None, next=target)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
 
 # Create the database file and tables on startup (safe to run many times).
 db.init_db()

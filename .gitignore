@@ -4,3 +4,4 @@ sticky.db
 venv/
 .venv/
 .idea/
+sticky.secret

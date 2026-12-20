@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in - Sticky{% endblock %}
+{% block tabbar %}{% endblock %}
+{% block content %}
+  <h2>Sticky</h2>
+  <p class="hint">Words that stick</p>
+  {% if error %}<p class="msg" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <input class="search" type="password" name="password" placeholder="Password" autocomplete="current-password"
+           autocapitalize="none" autofocus required>
+    <button class="btn block" type="submit">Sign in</button>
+  </form>
+{% endblock %}
