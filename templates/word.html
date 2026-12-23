@@ -2,7 +2,6 @@
 {% block title %}{{ card.word }} - Sticky{% endblock %}
 {% block content %}
   <div class="topbar">
-    <p><a href="/words" class="back">&larr; Words</a></p>
     <a class="back" href="/word/{{ card.word|urlencode }}/edit">Edit</a>
   </div>
   <div class="big">
