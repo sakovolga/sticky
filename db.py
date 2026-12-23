@@ -36,6 +36,9 @@ def _migrate(conn):
         conn.execute("ALTER TABLE words ADD COLUMN progress INTEGER NOT NULL DEFAULT 0")
     if "next_review_at" not in columns:
         conn.execute("ALTER TABLE words ADD COLUMN next_review_at TEXT")
+    columns = [row["name"] for row in conn.execute("PRAGMA table_info(sentences)")]
+    if "alternatives" not in columns:
+        conn.execute("ALTER TABLE sentences ADD COLUMN alternatives TEXT")
 
 
 def count_words():
@@ -223,9 +226,10 @@ def save_sentences(word, sentences):
             conn.execute("DELETE FROM sentences WHERE word_id = ?", (row["id"],))
             for position, s in enumerate(sentences, start=1):
                 conn.execute(
-                    "INSERT INTO sentences (word_id, position, russian, english, distractors) "
-                    "VALUES (?, ?, ?, ?, ?)",
-                    (row["id"], position, s["russian"], s["english"], ", ".join(s["distractors"])),
+                    "INSERT INTO sentences (word_id, position, russian, english, distractors, alternatives) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (row["id"], position, s["russian"], s["english"], ", ".join(s["distractors"]),
+                     "\n".join(s.get("alternatives", []))),
                 )
         return True
     finally:
@@ -236,7 +240,7 @@ def get_sentences(word):
     """Saved sentences of a word, easiest first. Empty list if there are none."""
     conn = get_connection()
     rows = conn.execute(
-        "SELECT s.position, s.russian, s.english, s.distractors "
+        "SELECT s.position, s.russian, s.english, s.distractors, s.alternatives "
         "FROM sentences s JOIN words w ON w.id = s.word_id "
         "WHERE w.word = ? ORDER BY s.position",
         (word,),
@@ -248,6 +252,7 @@ def get_sentences(word):
             "russian": r["russian"],
             "english": r["english"],
             "distractors": [d.strip() for d in (r["distractors"] or "").split(",") if d.strip()],
+            "alternatives": (r["alternatives"] or "").splitlines(),
         }
         for r in rows
     ]

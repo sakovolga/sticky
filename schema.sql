@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS sentences (
     russian     TEXT NOT NULL,
     english     TEXT NOT NULL,                     -- the reference translation
     distractors TEXT,                              -- extra wrong words for tiles, comma-separated
+    alternatives TEXT,                             -- other accepted word orders, one per line
     created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_sentences_word ON sentences(word_id);

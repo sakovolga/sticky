@@ -52,7 +52,7 @@ def next_exercise():
         "progress": row["progress"],
         "russian": sentence["russian"],
         "english": sentence["english"],
-        "answer": answer,
+        "answers": [answer] + [_tokens(a) for a in sentence["alternatives"]],
         "tiles": shuffled,
     }
 

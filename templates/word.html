@@ -9,28 +9,31 @@
     {% include "_card.html" %}
   </div>
 
-  {% if sentences %}
-    <section class="sents">
-      <h3>Sentences</h3>
-      <ol>
-        {% for s in sentences %}
-          <li><p class="ru">{{ s.russian }}</p><p class="en">{{ s.english }}</p></li>
-        {% endfor %}
-      </ol>
-    </section>
-  {% endif %}
-
   <section class="status-box">
     <h3>Status</h3>
     <!-- On success the server sends HX-Refresh and the page reloads; an error text goes into #status-msg -->
     <form class="seg status-seg" hx-post="/word/{{ card.word|urlencode }}/status" hx-target="#status-msg"
           hx-disabled-elt=".status-seg button">
       {% for key, label in [("new", "New"), ("learning", "Learning"), ("known", "Known")] %}
-        <button type="submit" name="status" value="{{ key }}"{% if card.status == key %} class="on" aria-current="true"{% endif %}>{{ label }}</button>
+        <button type="submit" name="status" value="{{ key }}"{% if card.status == key %} class="on" aria-current="true"{% endif %}
+                {# ask first if this tap would throw away practice progress #}
+                {% if key != card.status and key != "known" and card.progress %} onclick="return confirm('Reset the practice progress ({{ card.progress }}/5)?')"{% endif %}>{{ label }}</button>
       {% endfor %}
     </form>
     <p id="status-msg" class="hint">{% if not sentences %}The first time, Learning creates practice sentences (a few seconds).{% endif %}</p>
   </section>
+
+  {% if sentences %}
+    <section class="sents">
+      <h3>Sentences</h3>
+      <p class="hint">Tap a sentence to see the English.</p>
+      <ol>
+        {% for s in sentences %}
+          <li><details><summary>{{ s.russian }}</summary><p class="en">{{ s.english }}</p></details></li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
 
   <!-- Delete is quiet and far from the content, so it is hard to hit by accident. -->
   <a class="btn block quiet" href="/word/{{ card.word|urlencode }}/delete">Delete Word</a>

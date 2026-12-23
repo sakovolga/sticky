@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Practice - Sticky{% endblock %}
 {% block content %}
-  <p><a href="/words" class="back">&larr; Words</a></p>
-
   {% if ex %}
     <div class="ex-head">
       <span class="hint">{{ left }} to review</span>
@@ -37,7 +35,7 @@
     </div>
     <a class="btn block" id="next" href="/practice" hidden>Next</a>
 
-    <script type="application/json" id="ex-data">{{ {"word": ex.word, "english": ex.english, "answer": ex.answer, "tiles": ex.tiles}|tojson }}</script>
+    <script type="application/json" id="ex-data">{{ {"word": ex.word, "english": ex.english, "answers": ex.answers, "tiles": ex.tiles}|tojson }}</script>
     <script src="{{ asset('practice.js') }}"></script>
   {% else %}
     <h2>All done for today ✓</h2>

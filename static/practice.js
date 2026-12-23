@@ -177,8 +177,6 @@
       .filter(function (t) { return t; });
   }
 
-  function lower(list) { return list.map(function (w) { return w.toLowerCase(); }).join(" "); }
-
   function send(correct) {
     return fetch("/practice/answer", {
       method: "POST",
@@ -253,9 +251,15 @@
     showResult(correct);
   }
 
+  // Right if it matches the reference sentence or any other accepted word order.
+  function isAccepted(words) {
+    var given = spokenWords(words.join(" ")).join(" ");
+    return data.answers.some(function (answer) { return spokenWords(answer.join(" ")).join(" ") === given; });
+  }
+
   checkBtn.addEventListener("click", function () {
-    if (mode === "say") finish(spokenWords(sayInput.value).join(" ") === spokenWords(data.english).join(" "));
-    else finish(lower(picked.map(function (t) { return t.text; })) === lower(data.answer));
+    var words = mode === "say" ? spokenWords(sayInput.value) : picked.map(function (t) { return t.text; });
+    finish(isAccepted(words));
   });
   showBtn.addEventListener("click", function () { finish(false); });
 

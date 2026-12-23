@@ -167,6 +167,7 @@ def _level(value):
 # ---- sentences for the translation exercise ----
 
 SENTENCE_COUNT = 5
+MAX_ALTERNATIVES = 6
 KNOWN_WORDS_LIMIT = 30
 SENTENCES_TIMEOUT = 60        # five sentences take longer than one dictionary card
 
@@ -193,17 +194,21 @@ For each sentence give:
 - "english": the correct translation, with normal capitalization and final punctuation.
 - "distractors": 2-3 single English words that are NOT in the sentence and look plausible as
   wrong tiles (a wrong verb form, a similar word). They must not make another correct translation.
+- "alternatives": every OTHER correct word order of the "english" sentence: exactly the same words,
+  none added, removed or changed, natural English, and the same meaning as the "russian" sentence
+  (for example a time phrase moved to the beginning). Do not list an order that changes who does
+  what. Use an empty list if there is no other natural order.
 
 Also give "level": the CEFR level (A1-C2) of the most common meaning of the target word.
 
 Reply with ONE JSON object and nothing else (no markdown):
-{"level": "B1", "sentences": [{"russian": "...", "english": "...", "distractors": ["...", "..."]}]}"""
+{"level": "B1", "sentences": [{"russian": "...", "english": "...", "distractors": ["...", "..."], "alternatives": ["..."]}]}"""
 
 
 def generate_examples(word, level, known_words):
     """Ask Claude for 5 sentences (RU + EN, easier -> harder structure) that use `word`.
 
-    Returns {"level": "B1" or None, "sentences": [{"russian", "english", "distractors": [..]}]}.
+    Returns {"level": "B1" or None, "sentences": [{"russian", "english", "distractors": [..], "alternatives": [..]}]}.
     Raises LookupUnavailable if the API fails or the answer is not usable.
     """
     request_json = json.dumps(
@@ -216,6 +221,26 @@ def generate_examples(word, level, known_words):
         log.error("Claude returned only %d usable sentences for %r", len(sentences), word)
         raise LookupUnavailable("too few sentences")
     return {"level": _level(data.get("level")), "sentences": sentences[:SENTENCE_COUNT]}
+
+
+def _word_list(sentence):
+    """Lowercase words without punctuation, used to compare two sentences."""
+    return re.findall(r"[a-z0-9]+(?:['-][a-z0-9]+)*", sentence.lower().replace("\u2019", "'"))
+
+
+def _alternatives(english, raw):
+    """Keep only real reorderings: exactly the same words as `english`, in a different order."""
+    if not isinstance(raw, list):
+        return []
+    seen = [_word_list(english)]
+    result = []
+    for item in raw:
+        text = " ".join(_text(item, 300).split())   # one line
+        tokens = _word_list(text)
+        if sorted(tokens) == sorted(seen[0]) and tokens not in seen:
+            seen.append(tokens)
+            result.append(text)
+    return result[:MAX_ALTERNATIVES]
 
 
 def _sentences_from_data(data):
@@ -236,5 +261,6 @@ def _sentences_from_data(data):
             d = re.sub(r"[^a-z']", "", _text(d, 30).lower())   # one plain lowercase word
             if d and d not in used and d not in distractors:
                 distractors.append(d)
-        result.append({"russian": russian, "english": english, "distractors": distractors[:3]})
+        result.append({"russian": russian, "english": english, "distractors": distractors[:3],
+                       "alternatives": _alternatives(english, s.get("alternatives"))})
     return result
