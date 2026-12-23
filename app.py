@@ -185,8 +185,8 @@ def add_word():
 @app.route("/words")
 def words_list():
     show = request.args.get("show")
-    if show not in ("learning", "known"):
-        show = "new"   # default tab: only words that are not in learning yet
+    if show not in ("new", "known"):
+        show = "learning"   # default tab
     words_found = db.list_all_words(show)
     return render_template("words.html", words=words_found, show=show)
 
@@ -327,6 +327,15 @@ def change_status(word):
     return resp
 
 
+@app.route("/word/<word>/reset", methods=["POST"])
+def reset_word(word):
+    word = search.normalize_word(word)
+    if db.get_word_card(word) is None:
+        return render_template("404.html"), 404
+    db.reset_progress(word)
+    return redirect(url_for("word_page", word=word))
+
+
 # ---- practice ----
 
 @app.route("/practice")
@@ -334,7 +343,7 @@ def practice_page():
     ex = practice.next_exercise()
     if ex is None:
         return render_template("practice.html", ex=None, **practice.summary())
-    return render_template("practice.html", ex=ex, left=db.count_due())
+    return render_template("practice.html", ex=ex)
 
 
 @app.route("/practice/answer", methods=["POST"])
@@ -351,6 +360,11 @@ def practice_answer():
 def settings_page():
     """Voice choice. Everything happens in the browser (static/settings.js), nothing is stored on the server."""
     return render_template("settings.html")
+
+
+@app.route("/settings/about")
+def about_page():
+    return render_template("about.html")
 
 
 @app.route("/offline")

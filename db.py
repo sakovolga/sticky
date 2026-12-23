@@ -181,17 +181,33 @@ def delete_word(word):
 # ---- learning: status, level, sentences ----
 
 def set_status(word, status):
-    """Set words.status ('new' / 'learning' / 'known') and restart practice progress:
-    'known' = 5/5, anything else = 0/5 and due right away. Returns True if the word exists."""
-    progress = 5 if status == "known" else 0
+    """Set words.status ('new' / 'learning' / 'known'). The practice progress is kept;
+    the word becomes due right away. Returns True if the word exists."""
     conn = get_connection()
     try:
         with conn:
             cur = conn.execute(
-                "UPDATE words SET status = ?, progress = ?, next_review_at = NULL WHERE word = ?",
-                (status, progress, word),
+                "UPDATE words SET status = ?, next_review_at = NULL WHERE word = ?",
+                (status, word),
             )
         return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def reset_progress(word):
+    """Progress back to 0/5 and due right away. A 'known' word returns to 'learning'
+    (or to 'new' if it has no sentences to practise)."""
+    conn = get_connection()
+    try:
+        with conn:
+            conn.execute(
+                "UPDATE words SET progress = 0, next_review_at = NULL, status = CASE "
+                "WHEN status != 'known' THEN status "
+                "WHEN EXISTS (SELECT 1 FROM sentences s WHERE s.word_id = words.id) THEN 'learning' "
+                "ELSE 'new' END WHERE word = ?",
+                (word,),
+            )
     finally:
         conn.close()
 

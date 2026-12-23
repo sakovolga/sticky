@@ -4,8 +4,8 @@
   <h2>{% if show == "learning" %}Learning{% elif show == "known" %}Known{% else %}New{% endif %} ({{ words|length }})</h2>
 
   <nav class="seg" aria-label="Filter">
-    <a href="/words"{% if show == "new" %} class="on" aria-current="true"{% endif %}>New</a>
-    <a href="/words?show=learning"{% if show == "learning" %} class="on" aria-current="true"{% endif %}>Learning</a>
+    <a href="/words?show=new"{% if show == "new" %} class="on" aria-current="true"{% endif %}>New</a>
+    <a href="/words"{% if show == "learning" %} class="on" aria-current="true"{% endif %}>Learning</a>
     <a href="/words?show=known"{% if show == "known" %} class="on" aria-current="true"{% endif %}>Known</a>
   </nav>
 

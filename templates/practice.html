@@ -2,19 +2,13 @@
 {% block title %}Practice - Sticky{% endblock %}
 {% block content %}
   {% if ex %}
+    <div class="practice">
     <div class="ex-head">
-      <span class="hint">{{ left }} to review</span>
+      <span class="hint">Translate into English</span>
       {% set progress = ex.progress %}{% include "_progress.html" %}
     </div>
 
-    <p class="hint">Translate into English</p>
     <div class="sticky {{ ex.word|color }} ex-ru">{{ ex.russian }}</div>
-
-    <!-- Answer mode: build the sentence from tiles, or say it with the keyboard dictation (mic key) -->
-    <div class="seg" id="mode" role="group" aria-label="Answer mode">
-      <button type="button" data-mode="tiles" class="on">Tiles</button>
-      <button type="button" data-mode="say">Say it</button>
-    </div>
 
     <div id="tiles-area">
       <div id="answer" class="tiles answer-line" aria-label="Your answer"></div>
@@ -34,6 +28,13 @@
       <button class="btn block ghost" id="show" type="button">Show answer</button>
     </div>
     <a class="btn block" id="next" href="/practice" hidden>Next</a>
+
+    <!-- Answer mode: build the sentence from tiles, or say it with the keyboard dictation (mic key) -->
+    <div class="seg" id="mode" role="group" aria-label="Answer mode">
+      <button type="button" data-mode="tiles" class="on">Tiles</button>
+      <button type="button" data-mode="say">Say it</button>
+    </div>
+    </div>
 
     <script type="application/json" id="ex-data">{{ {"word": ex.word, "english": ex.english, "answers": ex.answers, "tiles": ex.tiles}|tojson }}</script>
     <script src="{{ asset('practice.js') }}"></script>

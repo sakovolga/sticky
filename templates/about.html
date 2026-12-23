@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}About - Sticky{% endblock %}
+{% block content %}
+  <p><a href="/settings" class="back">&larr; Settings</a></p>
+  <h2>About Sticky</h2>
+  <p>Sticky helps you make English words stick.</p>
+
+  <h3>Add a word</h3>
+  <p>Type it on the Search tab. Saved words appear as you type. For a new word, press Enter or “Look up online”:
+     Claude writes a card with meanings, examples, a Russian translation and a level (A1–C2).
+     Then choose “Add to Dictionary” or “Learn”.</p>
+
+  <h3>Statuses</h3>
+  <p><b>New</b>: saved, not practised. <b>Learning</b>: in practice. <b>Known</b>: learned.
+     You can change the status on the word page. Your progress is kept when you do.
+     “Reset progress” starts the word again from 0/5.</p>
+  <p>The first time a word goes to Learning, Claude writes 5 sentences for it, from simple to harder.</p>
+
+  <h3>Practice</h3>
+  <p>Translate the Russian sentence into English. Use <b>Tiles</b> (tap the words, drag to reorder) or
+     <b>Say it</b> (use the microphone key on the English keyboard). Other correct word orders are accepted
+     if they were saved with the sentence.</p>
+  <p>A right answer adds 1 to the progress. The next review is then in 1, 3, 7 and 14 days.
+     A wrong answer or “Show answer” takes 1 away, and the word comes back after the others.
+     At 5/5 the word becomes Known.</p>
+  <p>The red number on the Practice tab shows how many words are ready now.</p>
+
+  <h3>Good to know</h3>
+  <p>The speaker button reads a word aloud. Choose the voice in Settings.
+     Sticky needs the internet.</p>
+{% endblock %}
