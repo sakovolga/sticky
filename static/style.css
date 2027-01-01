@@ -1,10 +1,16 @@
+/* Onest (OFL), served from the app itself so it also works offline */
+@font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url(fonts/onest-latin.woff2) format("woff2");
+             unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url(fonts/onest-cyrillic.woff2) format("woff2");
+             unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
 /* ---- design tokens: light by default, dark via prefers-color-scheme ---- */
 :root {
   color-scheme: light dark;
-  --page: #fffdf0; --ink: #2b2a26; --muted: #666; --link: #7a5f00;
-  --accent: #f5d84a; --on-accent: #2b2a26;
-  --field: #fff; --edge: #8f8a78;            /* --edge: thin border of input fields (about 3.4:1 on the page) */
-  --bar: rgba(255, 253, 240, .92); --track: rgba(127, 127, 127, .16); --shadow: rgba(43, 42, 38, .2);
+  --page: #fff; --ink: #1d2128; --muted: #555c69; --link: #2447d6;
+  --accent: #2447d6; --on-accent: #fff; --tint: #e4e9fb; --line: #e3e5ea;
+  --field: #fff; --edge: #868d9b;            /* --edge: thin border of input fields (about 3.4:1 on the page) */
+  --bar: #fff; --track: #eef0f4; --shadow: rgba(43, 42, 38, .2);
   --ok: #2e7d32; --bad: #b71c1c; --ok-bg: #c8e6c9; --bad-bg: #ffcdd2; --ok-edge: #66bb6a; --bad-edge: #e57373;
   --danger-bg: #ffcdd2; --danger-ink: #8e1b1b; --badge: #c62828;
   /* text on sticky notes is always dark: the notes stay pastel in both themes */
@@ -14,9 +20,10 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #1d1b16; --ink: #f4f0e4; --muted: #b9b4a6; --link: #f5d84a;
-    --field: #2a2721; --edge: #7d786a;
-    --bar: rgba(29, 27, 22, .92); --shadow: rgba(0, 0, 0, .55);
+    --page: #15171c; --ink: #eef0f4; --muted: #a7aebc; --link: #9db1ff;
+    --accent: #3b5be0; --tint: #26315c; --line: #2e323c; --track: #22252d;
+    --field: #1d2027; --edge: #757d8d;
+    --bar: #15171c; --shadow: rgba(0, 0, 0, .55);
     --ok: #81c784; --bad: #ef9a9a; --ok-bg: #2f4a31; --bad-bg: #5a2d2f; --ok-edge: #66bb6a; --bad-edge: #e57373;
     --danger-bg: #4a2a2c; --danger-ink: #ffb4b4;
     --n0: #ecdc7c; --n1: #e8b4bb; --n2: #b3d4b5; --n3: #a9c8ea; --n4: #efcf9f; --n5: #cfa8d8;
@@ -25,15 +32,14 @@
 /* "Increase Contrast" setting of the device */
 @media (prefers-contrast: more) {
   :root { --muted: var(--ink); --edge: var(--ink); --note-ink2: var(--note-ink); }
-  .sticky { outline: 1.5px solid var(--note-ink); }
 }
 
 * { -webkit-tap-highlight-color: transparent; }   /* no grey flash on tap */
 html { -webkit-text-size-adjust: 100%; background: var(--page); }
-body { font-family: system-ui, sans-serif; background: var(--page); color: var(--ink); margin: 0; }
+body { font-family: Onest, system-ui, sans-serif; line-height: 1.4; background: var(--page); color: var(--ink); margin: 0; }
 a { color: inherit; }
-/* rounded display font for titles and words (SF Rounded on iPhone, no download) */
-h2, .sticky h3, .sticky b { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 800; }
+/* heavy weight for titles and words */
+h2, .sticky h3, .sticky b { font-weight: 800; }
 
 /* ---- page frame (safe-area = notch / rounded corners / home indicator) ---- */
 main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom));
@@ -43,11 +49,8 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
        max-width: 600px; margin: 0 auto; }
 
 /* ---- bottom tab bar ---- */
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex;
-          padding-bottom: env(safe-area-inset-bottom);
-          background: var(--bar);
-          -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-          border-top: 1px solid rgba(127, 127, 127, .3); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; gap: 4px;
+          padding: 0 8px env(safe-area-inset-bottom); background: var(--bar); border-top: 1px solid var(--line); }
 .tab { flex: 1; min-height: var(--tabbar-h); display: flex; flex-direction: column;
        align-items: center; justify-content: center; gap: 2px;
        text-decoration: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
@@ -56,8 +59,8 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .tab .ico { position: relative; }
 .tab .badge { position: absolute; top: -4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
               border-radius: 9px; background: var(--badge); color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
-.tab.active { color: var(--ink); }
-.tab.active .ico { background: var(--accent); color: var(--on-accent); }
+.tab.active { color: var(--link); }
+.tab.active .ico { background: var(--tint); }
 
 /* ---- buttons: big enough for a thumb, filled, no outline ---- */
 .btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
@@ -66,7 +69,7 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
        background: var(--accent); color: var(--on-accent); box-shadow: 0 1px 2px var(--shadow); cursor: pointer; }
 .btn.block { display: flex; width: 100%; }
 .btn.danger { background: var(--danger-bg); color: var(--danger-ink); box-shadow: none; }
-.btn.ghost { background: rgba(245, 216, 74, .3); color: var(--ink); box-shadow: none; }   /* secondary: tinted */
+.btn.ghost { background: var(--page); color: var(--ink); border: 2px solid var(--edge); box-shadow: none; }   /* secondary: tinted */
 .btn.quiet { background: none; color: var(--danger-ink); box-shadow: none; }   /* destructive, low emphasis */
 @media (prefers-color-scheme: light) { .btn.quiet { color: #b3261e; } }
 
@@ -101,7 +104,7 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); text-decoration: none; }
 .topbar { display: flex; align-items: center; justify-content: flex-end; }
 .open { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-        min-height: 48px; margin: 10px 0; border-radius: 12px; background: rgba(245, 216, 74, .3);
+        min-height: 48px; margin: 10px 0; border-radius: 12px; background: var(--tint);
         color: var(--ink); font-weight: 600; text-decoration: none; }
 
 /* ---- "Claude is working" indicator (shown by htmx while a lookup / add request runs) ---- */
@@ -132,16 +135,13 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .voice-row small { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
 .voice-row.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .voice-row.on small { color: var(--on-accent); }
-.voice-row:active { background: rgba(245, 216, 74, .5); }
+.voice-row:active { background: var(--tint); color: var(--ink); }
+.voice-row:active small { color: var(--muted); }
 
-/* ---- stickies: colored note; the bottom-right corner peels off the less the word is learned ---- */
-.sticky { --note: var(--n0); position: relative; padding: 12px 14px; color: var(--note-ink);
-          border-radius: 4px 4px 14px 4px; background: var(--note);
-          box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 2px 4px 10px var(--shadow); }
-/* --peel is set in the template: 0 = flat (known), 20px = fully peeling (0/5) */
-.sticky::after { content: ""; position: absolute; right: 0; bottom: 0; width: var(--peel, 0px); height: var(--peel, 0px);
-                 border-radius: 0 0 14px 0; pointer-events: none;
-                 background: linear-gradient(to bottom right, rgba(0, 0, 0, .18) 50%, var(--page) 50%); }
+/* ---- words: quiet rows; the sticky colour lives in the level tag (folded-corner square) ---- */
+.sticky { --note: var(--n0); position: relative; }
+.level, .sticky .level { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px;
+         background: var(--note); color: var(--note-ink); border-radius: 3px 3px 14px 3px; font-size: 0.8rem; font-weight: 700; }
 .c0 { --note: var(--n0); }  /* yellow */
 .c1 { --note: var(--n1); }  /* pink */
 .c2 { --note: var(--n2); }  /* green */
@@ -149,50 +149,43 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .c4 { --note: var(--n4); }  /* orange */
 .c5 { --note: var(--n5); }  /* purple */
 
-.cards { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; }
-.cards .sticky:nth-child(odd)  { transform: rotate(-0.5deg); }
-.cards .sticky:nth-child(even) { transform: rotate(0.4deg); }
-.cards .sticky { display: flex; align-items: center; gap: 8px; }   /* text on the left, speaker on the right */
-.cards a { display: block; flex: 1; min-width: 0; padding: 4px 0; text-decoration: none; overflow-wrap: anywhere; }
-.sticky b { display: block; font-size: 1.15rem; }
-.sticky span { display: block; color: var(--note-ink2); font-size: 0.95rem; }
-.sticky .tr { color: var(--note-ink); font-weight: 600; }
+.cards { list-style: none; padding: 0; margin: 12px 0; }
+.cards .sticky { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cards a { display: block; flex: 1; min-width: 0; text-decoration: none; overflow-wrap: anywhere; }
+.sticky b { display: block; font-size: 1.25rem; }
+.sticky a > span { display: block; color: var(--muted); font-size: 0.95rem; }
+.sticky a > .tr { color: var(--ink); font-weight: 500; }
 
-.card { margin: 12px 0; }
-.card h3 { margin: 0 0 6px; padding-right: 44px; font-size: 1.3rem; overflow-wrap: anywhere; }
-.card small { font-weight: 400; color: var(--note-ink2); font-size: 0.95rem; }
-.big .card { padding: 20px 18px; }
-.big .card h3 { font-size: 1.9rem; }
+.card { margin: 16px 0; }
+.card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.card h3 { flex: 1; min-width: 0; margin: 0; font-size: 1.5rem; overflow-wrap: anywhere; }
+.card h3 small { font-weight: 400; color: var(--muted); font-size: 0.95rem; }
+.big .card h3 { font-size: 2rem; }
 .meaning { margin-top: 10px; }
-.meaning em { color: var(--note-ink2); font-size: 0.85rem; }
+.meaning em { color: var(--muted); font-size: 0.85rem; }
 .meaning p { margin: 2px 0; }
-.example { color: var(--note-ink2); font-style: italic; }
-.syn { color: var(--note-ink2); font-size: 0.9rem; }
-.preview .sticky { outline: 2px dashed var(--muted); outline-offset: 4px; }   /* not saved yet */
+.example { color: var(--muted); font-style: italic; }
+.syn { color: var(--muted); font-size: 0.9rem; }
+.preview .sticky { padding: 0 14px 10px; border: 2px dashed var(--edge); border-radius: 14px; padding-top: 14px; }   /* not saved yet */
 
 .label { margin: 14px 0 0; font-size: 0.85rem; color: var(--link); }
 .label.ok { color: var(--ok); }
-.msg { background: var(--field); border: 2px dashed var(--accent); border-radius: 12px; padding: 12px; }
+.msg { background: var(--tint); border: 0; border-radius: 12px; padding: 12px; }
 
 /* ---- edit form ---- */
 .edit fieldset { border: 0; margin: 14px 0; }
 .edit legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
 .field { display: block; margin: 8px 0; font-size: 0.85rem; color: var(--muted); }
-.sticky .field { color: var(--note-ink2); }
 .field input, .field textarea, .field select { display: block; width: 100%; box-sizing: border-box; margin-top: 3px;
     padding: 12px; font: inherit; font-size: 1rem; color: var(--ink);   /* 16px: iOS does not zoom the page on focus */
     border: 1.5px solid var(--edge); border-radius: 10px; background: var(--field); }
-.sticky .field input, .sticky .field textarea, .sticky .field select {   /* fields on a pastel note stay light */
-    background: rgba(255, 255, 255, .85); color: #2b2a26; border-color: rgba(0, 0, 0, .35); }
+.edit fieldset.sticky { padding: 4px 0 12px; border-top: 1px solid var(--line); }
+.edit legend::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; background: var(--note); border-radius: 1px 1px 5px 1px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 4px; font-size: 0.95rem; }
 .check input { width: 22px; height: 22px; }
 
 .translation { margin: 0 0 4px; font-size: 1.15rem; font-weight: 600; }
 .tr-input { margin-top: 10px; padding: 12px; font-size: 1rem; }
-
-/* ---- level badge (top right corner of a sticky) ---- */
-.sticky .level { position: absolute; top: 10px; right: 12px; padding: 2px 8px; border-radius: 10px;
-                 background: rgba(255, 255, 255, .6); color: var(--note-ink2); font-size: 0.75rem; font-weight: 700; }
 
 /* ---- New / Learning / Known switch: tinted track, accent pill ---- */
 .seg { display: flex; gap: 4px; padding: 4px; margin: 8px 0; background: var(--track); border-radius: 14px; }
@@ -201,7 +194,7 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .seg a.on { background: var(--accent); color: var(--on-accent); }
 
 /* ---- generated sentences on the word page ---- */
-.sents { margin: 16px 0; padding: 4px 16px 8px; background: var(--field); border: 2px dashed var(--accent); border-radius: 12px; }
+.sents { margin: 16px 0; border-top: 1px solid var(--line); }
 .sents h3 { margin: 12px 0 0; font-size: 1.05rem; }
 .sents ol { margin: 8px 0 0; padding-left: 22px; }
 .sents li { margin: 0 0 12px; }
@@ -209,9 +202,8 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .sents .en { color: var(--muted); font-style: italic; }
 
 /* ---- progress (1/5): five segments and the number ---- */
-.prog { --off: rgba(127, 127, 127, .3); --on: var(--ink); --num: var(--muted);
+.prog { --off: rgba(127, 127, 127, .3); --on: var(--link); --num: var(--muted);
         display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.sticky .prog { --off: rgba(0, 0, 0, .18); --on: rgba(0, 0, 0, .6); --num: var(--note-ink2); }
 .prog-bar { display: flex; gap: 3px; }
 .prog-bar i { width: 18px; height: 6px; border-radius: 3px; background: var(--off); }
 .prog-bar i.on { background: var(--on); }
@@ -231,13 +223,13 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .ex-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ex-head .prog { margin-top: 0; }
 .ex-head .hint { margin: 0; }
-.ex-ru { margin: 4px 0 16px; padding: 16px 18px; font-size: 1.3rem; font-weight: 600; }
+.ex-ru { margin: 4px 0 16px; font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
 .tiles { display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
-.answer-line { min-height: 60px; padding: 8px 0; margin-bottom: 8px; border-bottom: 2px dashed rgba(127, 127, 127, .4); align-content: flex-start; }
+.answer-line { min-height: 60px; padding: 8px 0; margin-bottom: 8px; border-bottom: 1px solid var(--edge); align-content: flex-start; }
 #bank { min-height: 60px; margin-top: 12px; }
 .tile { min-height: 44px; padding: 0 14px; font: inherit; font-size: 1.05rem; color: var(--ink);
-        background: var(--field); border: 1.5px solid rgba(127, 127, 127, .45); border-radius: 10px;
-        box-shadow: 0 2px 0 rgba(127, 127, 127, .3); cursor: pointer; touch-action: manipulation;
+        background: var(--field); border: 2px solid var(--edge); border-radius: 12px;
+        cursor: pointer; touch-action: manipulation;
         -webkit-user-select: none; user-select: none; transition: scale .08s ease-out; }
 .tile:active { scale: 0.96; }
 /* tiles in the answer line can be dragged: the finger must move the tile, not scroll the page */
@@ -275,3 +267,12 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
   .btn, .tab, .cards a, .open, .clear, .tile { transition: none; }
   .spinner { animation-duration: 2.4s; }
 }
+
+.btn:focus-visible, .tab:focus-visible, .tile:focus-visible, .seg a:focus-visible, .seg button:focus-visible,
+.cards a:focus-visible, .back:focus-visible, .open:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.search:focus, .say-input:focus { border-color: var(--link); }
+::selection { background: var(--tint); }
+.speak { background: var(--track); color: var(--ink); }
+.speak:active { background: var(--tint); }
+.cards .sticky .speak { margin: 0; }
+@media (prefers-contrast: more) { .level { outline: 1.5px solid var(--ink); } }

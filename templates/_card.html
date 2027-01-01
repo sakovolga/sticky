@@ -1,7 +1,9 @@
-<article class="sticky card {{ card.word|color }}" style="--peel: {{ peel(card.status, card.progress) }}px">
-  {% if card.level %}<small class="level">{{ card.level }}</small>{% endif %}
+<article class="sticky card {{ card.word|color }}">
+  <div class="card-head">
+  <small class="level">{{ card.level or "" }}</small>
   <h3>{{ card.word }}{% if card.phonetic %} <small>{{ card.phonetic }}</small>{% endif %}
     {% set speak_text = card.word %}{% include "_speak.html" %}</h3>
+  </div>
   {% if card.translation %}<p class="translation">{{ card.translation }}</p>{% endif %}
   {% for m in card.meanings %}
     <div class="meaning">
