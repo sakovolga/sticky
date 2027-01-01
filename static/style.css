@@ -16,7 +16,7 @@
   /* text on sticky notes is always dark: the notes stay pastel in both themes */
   --note-ink: #2b2a26; --note-ink2: #4a4740;
   --n0: #fff59d; --n1: #ffcdd2; --n2: #c8e6c9; --n3: #bbdefb; --n4: #ffe0b2; --n5: #e1bee7;
-  --tabbar-h: 60px;
+  --tabbar-h: 69px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -50,17 +50,18 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 
 /* ---- bottom tab bar ---- */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; gap: 4px;
-          padding: 0 8px env(safe-area-inset-bottom); background: var(--bar); border-top: 1px solid var(--line); }
-.tab { flex: 1; min-height: var(--tabbar-h); display: flex; flex-direction: column;
-       align-items: center; justify-content: center; gap: 2px;
-       text-decoration: none; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
-.tab .ico { display: flex; align-items: center; justify-content: center;
-            width: 56px; height: 30px; border-radius: 15px; }
-.tab .ico { position: relative; }
-.tab .badge { position: absolute; top: -4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
-              border-radius: 9px; background: var(--badge); color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
-.tab.active { color: var(--link); }
-.tab.active .ico { background: var(--tint); }
+          padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: var(--bar); border-top: 1px solid var(--line); }
+.tab { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 5px;
+       border-radius: 14px; text-decoration: none; color: var(--ink); font-size: 0.875rem; font-weight: 700; }
+.tab.active { background: var(--tint); color: var(--link); }
+.tab .badge { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px;
+              background: var(--badge); color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
+
+/* Installed app on iOS 26+: the system blurs the top edge unless an opaque fixed box sits there */
+@media (display-mode: standalone) {
+  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+                 height: max(env(safe-area-inset-top), 12px); background: var(--page); }
+}
 
 /* ---- buttons: big enough for a thumb, filled, no outline ---- */
 .btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
@@ -79,7 +80,6 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
   touch-action: manipulation; transition: scale .08s ease-out; }
 .btn:active, .cards a:active, .open:active, .clear:active { scale: 0.97; }
 .btn:disabled { background: var(--track); color: var(--muted); box-shadow: none; cursor: default; }
-.tab:active .ico { scale: 0.92; }
 
 .actions { display: grid; gap: 12px; margin-top: 16px; }
 .actions .btn { margin-top: 0; }
@@ -243,7 +243,7 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 /* the exercise fills the screen, so the Tiles / Say it switch sits at the very bottom */
 .practice { display: flex; flex-direction: column;
             min-height: calc(100dvh - var(--tabbar-h) - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-.practice .ex-head { margin-top: 24px; }   /* keeps the top line clear of the shaded area under the status bar */
+.practice .ex-head { margin-top: 24px; }   /* air above the top line */
 #mode { margin: 0; }
 /* buttons stay at the bottom (above the switch) while tiles move; a long exercise pushes them down */
 .practice #buttons, .practice #next { margin-top: auto; margin-bottom: 16px; }
