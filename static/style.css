@@ -165,7 +165,7 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .meaning p { margin: 2px 0; }
 .example { color: var(--muted); font-style: italic; }
 .syn { color: var(--muted); font-size: 0.9rem; }
-.preview .sticky { padding: 0 14px 10px; border: 2px dashed var(--edge); border-radius: 14px; padding-top: 14px; }   /* not saved yet */
+   /* not saved yet */
 
 .label { margin: 14px 0 0; font-size: 0.85rem; color: var(--link); }
 .label.ok { color: var(--ok); }
@@ -275,3 +275,18 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .speak:active { background: var(--tint); }
 .cards .sticky .speak { margin: 0; }
 @media (prefers-contrast: more) { .level { outline: 1.5px solid var(--ink); } }
+
+/* ---- search page (as in the mockup) ---- */
+.search-page { display: flex; flex-direction: column;
+               min-height: calc(100dvh - var(--tabbar-h) - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.page-title { margin: 0 0 16px; font-size: 1.625rem; font-weight: 800; }
+.search-page .search:not(.tr-input) { min-height: 54px; border: 2px solid var(--link); border-radius: 14px; box-shadow: none; font-weight: 500; }
+.search-page #results { flex: 1; display: flex; flex-direction: column; }
+.search-page .label { color: var(--muted); font-size: 0.95rem; }
+.search-page .label.ok { color: var(--ok); }
+.preview .card h3 { font-size: 2rem; }
+.preview .translation { font-size: 1.25rem; font-weight: 700; }
+/* new word: translation field and full-width buttons sit at the bottom, "Learn" on top */
+#results > form { flex: 1; display: flex; flex-direction: column; }
+#results > form .tr-input { flex: none; margin-top: auto; }
+#results > form .actions { display: flex; flex-direction: column-reverse; gap: 8px; margin-top: 12px; }

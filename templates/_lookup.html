@@ -8,7 +8,7 @@
     <input type="hidden" name="word" value="{{ card.word }}">
     <input class="search tr-input" type="text" name="translation" placeholder="Translation (optional)"
            value="{{ card.translation or '' }}" maxlength="200" autocomplete="off">
-    <div class="actions two">
+    <div class="actions">
       <button class="btn block ghost" type="submit" name="action" value="add">Add to Dictionary</button>
       <button class="btn block" type="submit" name="action" value="learn">Learn</button>
     </div>
