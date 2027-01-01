@@ -20,6 +20,9 @@
   <script src="{{ asset('speak.js') }}" defer></script>
 </head>
 <body>
+  <!-- Opaque strip at the very top: iOS 26+ then paints the status bar solid instead of blurring the page -->
+  <div class="top-fill" aria-hidden="true"></div>
+
   <main>
     {% block content %}{% endblock %}
   </main>

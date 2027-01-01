@@ -57,11 +57,9 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .tab .badge { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px;
               background: var(--badge); color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
 
-/* Installed app on iOS 26+: the system blurs the top edge unless an opaque fixed box sits there */
-@media (display-mode: standalone) {
-  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-                 height: max(env(safe-area-inset-top), 12px); background: var(--page); }
-}
+/* iOS 26+ looks for a fixed, full-width, opaque box taller than 10px at the top edge (see base.html) */
+.top-fill { position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+            height: max(env(safe-area-inset-top), 12px); background-color: var(--page); }
 
 /* ---- buttons: big enough for a thumb, filled, no outline ---- */
 .btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
