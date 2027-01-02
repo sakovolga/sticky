@@ -8,7 +8,7 @@
       {% set progress = ex.progress %}{% include "_progress.html" %}
     </div>
 
-    <div class="sticky {{ ex.word|color }} ex-ru">{{ ex.russian }}</div>
+    <div class="sticky {{ ex.level|color }} ex-ru">{{ ex.russian }}</div>
 
     <div id="tiles-area">
       <div id="answer" class="tiles answer-line" aria-label="Your answer"></div>

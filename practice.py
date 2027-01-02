@@ -50,6 +50,7 @@ def next_exercise():
     return {
         "word": row["word"],
         "progress": row["progress"],
+        "level": row["level"],
         "russian": sentence["russian"],
         "english": sentence["english"],
         "answers": [answer] + [_tokens(a) for a in sentence["alternatives"]],

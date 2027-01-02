@@ -147,6 +147,7 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .c3 { --note: var(--n3); }  /* blue */
 .c4 { --note: var(--n4); }  /* orange */
 .c5 { --note: var(--n5); }  /* purple */
+.c-none { --note: var(--track); --note-ink: var(--muted); }  /* no level */
 
 .cards { list-style: none; padding: 0; margin: 12px 0; }
 .cards .sticky { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }

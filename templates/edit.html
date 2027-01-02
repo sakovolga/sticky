@@ -26,7 +26,7 @@
     </label>
 
     {% for m in meanings %}
-      <fieldset class="sticky {{ word|color }}">
+      <fieldset class="sticky {{ level|color }}">
         <legend>{% if loop.last %}New meaning (optional){% else %}Meaning {{ loop.index }}{% endif %}</legend>
         <label class="field">Part of speech
           <input type="text" name="m{{ loop.index0 }}_pos" value="{{ m.part_of_speech }}"

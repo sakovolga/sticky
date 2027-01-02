@@ -121,7 +121,6 @@ def logout():
 # Create the database file and tables on startup (safe to run many times).
 db.init_db()
 
-STICKY_COLORS = 6  # keep in sync with .c0 ... .c5 in static/style.css
 
 
 @app.template_global("asset")
@@ -135,10 +134,13 @@ def asset(filename):
     return url_for("static", filename=filename, v=version)
 
 
+# One sticky color per level; words without a level are grey. Classes are defined in static/style.css.
+LEVEL_COLORS = {"A1": "c2", "A2": "c3", "B1": "c0", "B2": "c4", "C1": "c1", "C2": "c5"}
+
+
 @app.template_filter("color")
-def sticky_color(word):
-    """Same word -> same sticky color every time (unlike Python's salted hash())."""
-    return "c%d" % (sum(ord(ch) for ch in word) % STICKY_COLORS)
+def sticky_color(level):
+    return LEVEL_COLORS.get(level, "c-none")
 
 
 @app.template_global("peel")

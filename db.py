@@ -297,7 +297,7 @@ def next_due_word():
     wrong in the last 30 minutes goes after all the others (it comes back at the end)."""
     conn = get_connection()
     row = conn.execute(
-        "SELECT w.word, w.progress FROM words w WHERE " + _DUE +
+        "SELECT w.word, w.progress, w.level FROM words w WHERE " + _DUE +
         " ORDER BY (w.last_reviewed_at IS NOT NULL AND w.last_reviewed_at > datetime('now', '-30 minutes')),"
         " RANDOM() LIMIT 1"
     ).fetchone()
