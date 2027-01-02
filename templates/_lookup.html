@@ -28,7 +28,6 @@
     <p class="msg">Could not create the sentences right now, so the word was saved as New. Open the word page and set its status to Learning to try again.</p>
   {% endif %}
   <a class="open" href="/word/{{ card.word|urlencode }}">Open word page &rarr;</a>
-  <p class="hint" id="total" hx-swap-oob="true">Words in your dictionary: {{ result.total }}</p>
 
 {% elif status == "duplicate" %}
   <p class="msg">"{{ result.card.word }}" is already in your dictionary.</p>
