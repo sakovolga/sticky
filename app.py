@@ -135,7 +135,7 @@ def asset(filename):
 
 
 # One sticky color per level; words without a level are grey. Classes are defined in static/style.css.
-LEVEL_COLORS = {"A1": "c2", "A2": "c3", "B1": "c0", "B2": "c4", "C1": "c1", "C2": "c5"}
+LEVEL_COLORS = {"A1": "c2", "A2": "c3", "B1": "c0", "B2": "c5", "C1": "c1", "C2": "c4"}
 
 
 @app.template_filter("color")
