@@ -15,15 +15,15 @@
         </div>
         <div id="say-area" hidden>
           <textarea id="say-input" class="say-input" rows="3" lang="en" autocomplete="off" autocorrect="off"
-                    spellcheck="false" placeholder="Say the sentence in English..." aria-label="Your answer"></textarea>
-          <p class="hint">Switch to the English keyboard, tap the microphone key and say the sentence. You can fix the text before Check.</p>
+                    spellcheck="false" placeholder="Type the sentence in English..." aria-label="Your answer"></textarea>
+          <p class="hint">To say it instead of typing: switch to the English keyboard and tap its microphone key. You can fix the text before Check.</p>
         </div>
 
         <div class="ex-actions">
           <div class="ex-row">
             <!-- One button switches the answer mode; it shows the icon of the other mode -->
-            <button id="mode" class="mode-btn" type="button" aria-label="Say it">
-              <svg class="ico to-say" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <button id="mode" class="mode-btn" type="button" aria-label="Type or dictate">
+              <svg class="ico to-say" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6.5 9.5h.01M10.2 9.5h.01M13.8 9.5h.01M17.5 9.5h.01M6.5 14.5h.01M10 14.5h4M17.5 14.5h.01"/></svg>
               <svg class="ico to-tiles" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="6" rx="1.5"/><rect x="14" y="5" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><rect x="12" y="14" width="9" height="6" rx="1.5"/></svg>
             </button>
             <button class="btn" id="check" type="button" disabled>Check</button>

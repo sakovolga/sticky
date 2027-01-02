@@ -159,7 +159,7 @@
     sayArea.hidden = mode !== "say";
     // the button offers the other mode
     modeBtn.classList.toggle("is-say", mode === "say");
-    modeBtn.setAttribute("aria-label", mode === "say" ? "Tiles" : "Say it");
+    modeBtn.setAttribute("aria-label", mode === "say" ? "Tiles" : "Type or dictate");
     if (remember) {
       try { window.localStorage.setItem(MODE_KEY, mode); } catch (e) { /* not remembered, that is fine */ }
     }

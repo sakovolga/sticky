@@ -241,7 +241,8 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
             border: 0; border-radius: 14px; background: var(--tint); color: var(--link); cursor: pointer; touch-action: manipulation; }
 .mode-btn .to-tiles, .mode-btn.is-say .to-say { display: none; }
 .mode-btn.is-say .to-tiles { display: block; }
-.text-btn { align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--muted);
+.text-btn { align-self: center; margin-left: 62px;   /* 52px mode button + 10px gap: centred under Check */
+            min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--muted);
             font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 
 /* result: a tinted field from the Russian sentence to the menu, edge to edge */
