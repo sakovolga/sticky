@@ -23,30 +23,30 @@
   <!-- Opaque strip at the very top: iOS 26+ then paints the status bar solid instead of blurring the page -->
   <div class="top-fill" aria-hidden="true"></div>
 
-  <main>
+  <main class="{% block main_class %}{% endblock %}">
     {% block content %}{% endblock %}
   </main>
 
   {% block tabbar %}
   <!-- Bottom tab bar: always under the thumb. -->
   <nav class="tabbar" aria-label="Main">
-    <a href="/" class="tab{% if request.path == '/' %} active{% endif %}"
-       {% if request.path == '/' %}aria-current="page"{% endif %}>
-      Search
+    {% set path = request.path %}
+    {% set in_search = path == '/' or path.startswith('/settings') %}
+    <a href="/" class="tab{% if in_search %} active{% endif %}" aria-label="Search"
+       {% if path == '/' %}aria-current="page"{% endif %}>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg>
     </a>
-    {% set in_words = request.path.startswith('/word') %}
-    <a href="/words" class="tab{% if in_words %} active{% endif %}"
+    {% set in_words = path.startswith('/word') %}
+    <a href="/words" class="tab{% if in_words %} active{% endif %}" aria-label="Words"
        {% if in_words %}aria-current="page"{% endif %}>
-      Words
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14"/></svg>
     </a>
-    <a href="/practice" class="tab{% if request.path.startswith('/practice') %} active{% endif %}"
-       {% if request.path.startswith('/practice') %}aria-current="page"{% endif %}>
-      Practice
+    {% set in_practice = path.startswith('/practice') %}
+    <a href="/practice" class="tab{% if in_practice %} active{% endif %}"
+       aria-label="Practice{% if due_count %}, {{ due_count }} to review{% endif %}"
+       {% if in_practice %}aria-current="page"{% endif %}>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>
       {% if due_count %}<b class="badge">{{ due_count }}</b>{% endif %}
-    </a>
-    <a href="/settings" class="tab{% if request.path.startswith('/settings') %} active{% endif %}"
-       {% if request.path.startswith('/settings') %}aria-current="page"{% endif %}>
-      Settings
     </a>
   </nav>
   {% endblock %}

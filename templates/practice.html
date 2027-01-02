@@ -1,42 +1,54 @@
 {% extends "base.html" %}
 {% block title %}Practice - Sticky{% endblock %}
+{% block main_class %}{% if ex %}practice-main{% endif %}{% endblock %}
 {% block content %}
   {% if ex %}
     <div class="practice">
-    <div class="ex-head">
-      <span class="hint">Translate into English</span>
       {% set progress = ex.progress %}{% include "_progress.html" %}
+      <h1 class="ex-ru">{{ ex.russian }}</h1>
+
+      <!-- 1. Answering -->
+      <div id="ask" class="ask">
+        <div id="tiles-area">
+          <div id="answer" class="tiles answer-line" aria-label="Your answer"></div>
+          <div id="bank" class="tiles" aria-label="Words"></div>
+        </div>
+        <div id="say-area" hidden>
+          <textarea id="say-input" class="say-input" rows="3" lang="en" autocomplete="off" autocorrect="off"
+                    spellcheck="false" placeholder="Say the sentence in English..." aria-label="Your answer"></textarea>
+          <p class="hint">Switch to the English keyboard, tap the microphone key and say the sentence. You can fix the text before Check.</p>
+        </div>
+
+        <div class="ex-actions">
+          <div class="ex-row">
+            <!-- One button switches the answer mode; it shows the icon of the other mode -->
+            <button id="mode" class="mode-btn" type="button" aria-label="Say it">
+              <svg class="ico to-say" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              <svg class="ico to-tiles" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="6" rx="1.5"/><rect x="14" y="5" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><rect x="12" y="14" width="9" height="6" rx="1.5"/></svg>
+            </button>
+            <button class="btn" id="check" type="button" disabled>Check</button>
+          </div>
+          <button class="text-btn" id="show" type="button">Show answer</button>
+        </div>
+      </div>
+
+      <!-- 2. Result: filled by practice.js after Check / Show answer -->
+      <div id="result" class="result" hidden>
+        <div class="result-body" role="status" aria-live="polite">
+          <h2 id="verdict" class="verdict">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="v-ok" d="M8 12.5l2.8 2.8L16 9.5"/><path class="v-bad" d="M9 9l6 6M15 9l-6 6"/></svg>
+            <span id="verdict-text"></span>
+          </h2>
+          <div id="given-box"><p class="r-label">Your answer</p><p id="given" class="given"></p></div>
+          <div><p id="right-label" class="r-label">Correct answer</p><p id="right" class="right" lang="en"></p></div>
+          <p id="save-msg" class="hint" hidden></p>
+        </div>
+        <a class="btn block" id="next" href="/practice">Next</a>
+        <button class="btn block" id="retry" type="button" hidden>Try again</button>
+      </div>
     </div>
 
-    <div class="sticky {{ ex.level|color }} ex-ru">{{ ex.russian }}</div>
-
-    <div id="tiles-area">
-      <div id="answer" class="tiles answer-line" aria-label="Your answer"></div>
-      <div id="bank" class="tiles" aria-label="Words"></div>
-    </div>
-
-    <div id="say-area" hidden>
-      <textarea id="say-input" class="say-input" rows="3" lang="en" autocomplete="off" autocorrect="off"
-                spellcheck="false" placeholder="Say the sentence in English..." aria-label="Your answer"></textarea>
-      <p class="hint">Switch to the English keyboard, tap the microphone key and say the sentence. You can fix the text before Check.</p>
-    </div>
-
-    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
-
-    <div class="actions" id="buttons">
-      <button class="btn block" id="check" type="button" disabled>Check</button>
-      <button class="btn block ghost" id="show" type="button">Show answer</button>
-    </div>
-    <a class="btn block" id="next" href="/practice" hidden>Next</a>
-
-    <!-- Answer mode: build the sentence from tiles, or say it with the keyboard dictation (mic key) -->
-    <div class="seg" id="mode" role="group" aria-label="Answer mode">
-      <button type="button" data-mode="tiles" class="on">Tiles</button>
-      <button type="button" data-mode="say">Say it</button>
-    </div>
-    </div>
-
-    <script type="application/json" id="ex-data">{{ {"word": ex.word, "english": ex.english, "answers": ex.answers, "tiles": ex.tiles}|tojson }}</script>
+    <script type="application/json" id="ex-data">{{ {"word": ex.word, "sentences": ex.sentences, "answers": ex.answers, "tiles": ex.tiles}|tojson }}</script>
     <script src="{{ asset('practice.js') }}"></script>
   {% else %}
     <h2>All done for today ✓</h2>

@@ -7,16 +7,14 @@
   var checkBtn = document.getElementById("check");
   var showBtn = document.getElementById("show");
   var nextBtn = document.getElementById("next");
-  var buttons = document.getElementById("buttons");
-  var feedback = document.getElementById("feedback");
+  var retryBtn = document.getElementById("retry");
 
   // Answer mode: "tiles" or "say" (the choice is remembered on this device)
   var MODE_KEY = "sticky.practiceMode";
-  var modeBox = document.getElementById("mode");
+  var modeBtn = document.getElementById("mode");
   var tilesArea = document.getElementById("tiles-area");
   var sayArea = document.getElementById("say-area");
   var sayInput = document.getElementById("say-input");
-  var hasModes = !!(modeBox && tilesArea && sayArea && sayInput);
   var mode = "tiles";
 
   var tiles = data.tiles.map(function (text, i) { return { id: i, text: text }; });
@@ -159,23 +157,22 @@
     mode = next;
     tilesArea.hidden = mode !== "tiles";
     sayArea.hidden = mode !== "say";
-    Array.prototype.forEach.call(modeBox.querySelectorAll("button"), function (b) {
-      var on = b.getAttribute("data-mode") === mode;
-      b.classList.toggle("on", on);
-      if (on) b.setAttribute("aria-pressed", "true"); else b.removeAttribute("aria-pressed");
-    });
+    // the button offers the other mode
+    modeBtn.classList.toggle("is-say", mode === "say");
+    modeBtn.setAttribute("aria-label", mode === "say" ? "Tiles" : "Say it");
     if (remember) {
       try { window.localStorage.setItem(MODE_KEY, mode); } catch (e) { /* not remembered, that is fine */ }
     }
     updateCheck();
   }
 
-  // Words of a typed / dictated sentence: no capitals, no punctuation (dictation adds both), curly apostrophes made straight.
+  // Words of a typed / dictated sentence: no punctuation (dictation adds it), curly apostrophes made straight.
   function spokenWords(text) {
     return text.replace(/[\u2018\u2019]/g, "'").split(/\s+/)
-      .map(function (t) { return t.replace(/[.,!?;:"\u201C\u201D()]/g, "").toLowerCase(); })
+      .map(function (t) { return t.replace(/[.,!?;:"\u201C\u201D()]/g, ""); })
       .filter(function (t) { return t; });
   }
+  function lower(words) { return words.map(function (w) { return w.toLowerCase(); }); }
 
   function send(correct) {
     return fetch("/practice/answer", {
@@ -188,91 +185,126 @@
     });
   }
 
-  function showResult(correct) {
-    feedback.innerHTML = "";
-    var title = document.createElement("p");
-    title.className = "fb-title " + (correct ? "ok" : "bad");
-    title.textContent = correct ? "Correct ✓" : "Not quite";
-    feedback.appendChild(title);
-    var sentence = document.createElement("p");
-    sentence.className = "fb-sentence";
-    sentence.textContent = data.english;
-    feedback.appendChild(sentence);
+  // ---- result ----
+  var NEXT_DELAY = 600;   // ms: "Next" stands where "Check" was, so a double tap must not skip the result
 
-    var info = document.createElement("p");
-    info.className = "hint";
-    info.textContent = "Saving...";
-    feedback.appendChild(info);
+  function setProgress(n) {
+    var prog = document.querySelector(".practice .prog");
+    Array.prototype.forEach.call(prog.querySelectorAll(".prog-bar i"), function (seg, i) { seg.classList.toggle("on", i < n); });
+    prog.querySelector(".prog-num").textContent = n + "/5";
+    prog.setAttribute("aria-label", "Progress " + n + " of 5");
+    prog.title = n + "/5";
+  }
 
-    function save() {
-      info.textContent = "Saving...";
-      send(correct).then(function (res) {
-        info.textContent = res.status === "known"
-          ? "Word learned! It moved to Known."
-          : "Progress: " + res.progress + "/5";
-        buttons.hidden = true;
-        nextBtn.hidden = false;
-      }).catch(function (err) {
-        if (err && err.message === "HTTP 401") {
-          info.textContent = "You were signed out. Reload the page and sign in again.";
-          return;
-        }
-        info.textContent = "Could not save the result. Check your connection and try again.";
-        var retry = document.createElement("button");
-        retry.type = "button";
-        retry.className = "btn block ghost";
-        retry.textContent = "Try again";
-        retry.addEventListener("click", function () { retry.remove(); save(); });
-        feedback.appendChild(retry);
+  // Which given words stand in the right order (longest common subsequence). Returns {count, ok: [true, false, ...]}.
+  function matchWords(given, right) {
+    var n = given.length, m = right.length, t = [], ok = [], i, j;
+    for (i = 0; i <= n; i++) { t.push([]); for (j = 0; j <= m; j++) t[i].push(0); }
+    for (i = n - 1; i >= 0; i--) {
+      for (j = m - 1; j >= 0; j--) {
+        t[i][j] = given[i] === right[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+      }
+    }
+    i = 0; j = 0;
+    while (i < n) {
+      if (j < m && given[i] === right[j]) { ok.push(true); i++; j++; }
+      else if (j < m && t[i][j + 1] > t[i + 1][j]) j++;
+      else { ok.push(false); i++; }
+    }
+    return { count: t[0][0], ok: ok };
+  }
+
+  // The accepted sentence closest to the given words (the reference sentence wins a tie).
+  function closest(words) {
+    var best = null;
+    data.answers.forEach(function (answer, i) {
+      var right = lower(spokenWords(answer.join(" ")));
+      var m = matchWords(words, right);
+      var exact = words.length === right.length && m.count === right.length;
+      if (!best || (exact && !best.exact) || (!best.exact && m.count > best.count)) {
+        best = { sentence: data.sentences[i], exact: exact, count: m.count, ok: m.ok };
+      }
+    });
+    return best;
+  }
+
+  // kind: "ok", "bad" or "shown" (Show answer)
+  function showResult(kind, words, best) {
+    var result = document.getElementById("result");
+    result.classList.add(kind);
+    document.getElementById("verdict").hidden = kind === "shown";
+    document.getElementById("verdict-text").textContent = kind === "ok" ? "Correct" : "Not quite";
+    document.getElementById("right-label").hidden = kind === "ok";
+    document.getElementById("right").textContent = best.sentence;
+
+    document.getElementById("given-box").hidden = kind !== "bad";
+    if (kind === "bad") {
+      var given = document.getElementById("given");
+      words.forEach(function (w, i) {
+        var el = document.createElement(best.ok[i] ? "span" : "s");   // <s> = a wrong or misplaced word
+        el.textContent = w;
+        given.appendChild(el);
+        given.appendChild(document.createTextNode(" "));
       });
     }
-    save();
+    document.getElementById("ask").hidden = true;
+    result.hidden = false;
+    window.scrollTo(0, 0);
   }
 
-  function finish(correct) {
+  function save(correct) {
+    var msg = document.getElementById("save-msg");
+    var started = Date.now();
+    msg.hidden = true;
+    retryBtn.hidden = true;
+    nextBtn.hidden = false;
+    nextBtn.classList.add("wait");               // not tappable until the result is saved
+    nextBtn.setAttribute("aria-disabled", "true");
+    send(correct).then(function (res) {
+      setProgress(res.progress);
+      if (res.status === "known") {
+        msg.textContent = "Word learned! It moved to Known.";
+        msg.hidden = false;
+      }
+      setTimeout(function () {
+        nextBtn.classList.remove("wait");
+        nextBtn.removeAttribute("aria-disabled");
+      }, Math.max(0, NEXT_DELAY - (Date.now() - started)));
+    }).catch(function (err) {
+      var signedOut = err && err.message === "HTTP 401";
+      msg.textContent = signedOut
+        ? "You were signed out. Reload the page and sign in again."
+        : "Could not save the result. Check your connection and try again.";
+      msg.hidden = false;
+      nextBtn.hidden = true;
+      retryBtn.hidden = signedOut;
+    });
+  }
+
+  function finish(shown) {
     if (locked) return;
     locked = true;
+    var words = spokenWords(mode === "say" ? sayInput.value : picked.map(function (t) { return t.text; }).join(" "));
+    var best = closest(shown ? [] : lower(words));
+    var correct = !shown && best.exact;
     // Must run right here, inside the tap on Check: iOS blocks speech that starts later (after the save request).
-    if (window.speak) window.speak(data.english);
-    checkBtn.disabled = true;
-    showBtn.disabled = true;
-    if (hasModes) {
-      Array.prototype.forEach.call(modeBox.querySelectorAll("button"), function (b) { b.disabled = true; });
-    }
-    if (mode === "say") {
-      sayInput.readOnly = true;
-      sayInput.blur();                                  // close the keyboard
-      sayInput.classList.add(correct ? "ok" : "bad");   // the text stays as it was, only the colour changes
-    } else {
-      render();
-      Array.prototype.forEach.call(line.children, function (b) { b.classList.add(correct ? "ok" : "bad"); });
-      Array.prototype.forEach.call(document.querySelectorAll(".tile"), function (b) { b.disabled = true; });
-    }
-    showResult(correct);
+    if (window.speak) window.speak(best.sentence);
+    sayInput.blur();                              // close the keyboard
+    showResult(shown ? "shown" : correct ? "ok" : "bad", words, best);
+    retryBtn.addEventListener("click", function () { save(correct); });
+    save(correct);
   }
 
-  // Right if it matches the reference sentence or any other accepted word order.
-  function isAccepted(words) {
-    var given = spokenWords(words.join(" ")).join(" ");
-    return data.answers.some(function (answer) { return spokenWords(answer.join(" ")).join(" ") === given; });
-  }
+  nextBtn.addEventListener("click", function (e) { if (nextBtn.classList.contains("wait")) e.preventDefault(); });
+  checkBtn.addEventListener("click", function () { finish(false); });
+  showBtn.addEventListener("click", function () { finish(true); });
 
-  checkBtn.addEventListener("click", function () {
-    var words = mode === "say" ? spokenWords(sayInput.value) : picked.map(function (t) { return t.text; });
-    finish(isAccepted(words));
+  sayInput.addEventListener("input", updateCheck);
+  modeBtn.addEventListener("click", function () {
+    setMode(mode === "say" ? "tiles" : "say", true);
+    if (mode === "say") sayInput.focus();         // inside the tap, so the keyboard opens
   });
-  showBtn.addEventListener("click", function () { finish(false); });
-
-  if (hasModes) {
-    sayInput.addEventListener("input", updateCheck);
-    modeBox.addEventListener("click", function (e) {
-      var btn = e.target.closest ? e.target.closest("button[data-mode]") : null;
-      if (!btn || locked) return;
-      setMode(btn.getAttribute("data-mode"), true);
-      if (mode === "say") sayInput.focus();             // inside the tap, so the keyboard opens
-    });
-    setMode(loadMode(), false);
-  }
+  setMode(loadMode(), false);
 
   render();
 })();

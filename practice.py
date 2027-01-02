@@ -52,7 +52,8 @@ def next_exercise():
         "progress": row["progress"],
         "level": row["level"],
         "russian": sentence["russian"],
-        "english": sentence["english"],
+        # accepted sentences as text, and the same sentences as lists of words (same order)
+        "sentences": [sentence["english"]] + sentence["alternatives"],
         "answers": [answer] + [_tokens(a) for a in sentence["alternatives"]],
         "tiles": shuffled,
     }

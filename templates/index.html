@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
   <div class="search-page">
-  <h1 class="page-title">Sticky</h1>
+  <div class="page-head">
+    <h1 class="page-title">Sticky</h1>
+    <a class="icon-link" href="/settings" aria-label="Settings">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
+    </a>
+  </div>
   <!-- Typing = live local search. Enter = online lookup (form submit); the "Look up online" button appears under the field. -->
   <form hx-get="/lookup" hx-target="#results" class="searchbar">
     <div class="search-wrap">

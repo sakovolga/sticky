@@ -11,8 +11,9 @@
   --accent: #2447d6; --on-accent: #fff; --tint: #e4e9fb; --line: #e3e5ea;
   --field: #fff; --edge: #868d9b;            /* --edge: thin border of input fields (about 3.4:1 on the page) */
   --bar: #fff; --track: #eef0f4; --shadow: rgba(43, 42, 38, .2);
-  --ok: #2e7d32; --bad: #b71c1c; --ok-bg: #c8e6c9; --bad-bg: #ffcdd2; --ok-edge: #66bb6a; --bad-edge: #e57373;
+  --ok: #2e7d32; --bad: #b71c1c;
   --danger-bg: #ffcdd2; --danger-ink: #8e1b1b; --badge: #c62828;
+  --res-ok: #e6f4e7; --res-bad: #fdeaec;     /* background of the practice result */
   /* text on sticky notes is always dark: the notes stay pastel in both themes */
   --note-ink: #2b2a26; --note-ink2: #4a4740;
   --n0: #fff59d; --n1: #ffcdd2; --n2: #c8e6c9; --n3: #bbdefb; --n4: #ffe0b2; --n5: #e1bee7;
@@ -24,8 +25,9 @@
     --accent: #3b5be0; --tint: #26315c; --line: #2e323c; --track: #22252d;
     --field: #1d2027; --edge: #757d8d;
     --bar: #15171c; --shadow: rgba(0, 0, 0, .55);
-    --ok: #81c784; --bad: #ef9a9a; --ok-bg: #2f4a31; --bad-bg: #5a2d2f; --ok-edge: #66bb6a; --bad-edge: #e57373;
+    --ok: #81c784; --bad: #ef9a9a;
     --danger-bg: #4a2a2c; --danger-ink: #ffb4b4;
+    --res-ok: #1e2f21; --res-bad: #38211f;
     --n0: #ecdc7c; --n1: #e8b4bb; --n2: #b3d4b5; --n3: #a9c8ea; --n4: #efcf9f; --n5: #cfa8d8;
   }
 }
@@ -51,11 +53,14 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 /* ---- bottom tab bar ---- */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; gap: 4px;
           padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: var(--bar); border-top: 1px solid var(--line); }
-.tab { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 5px;
-       border-radius: 14px; text-decoration: none; color: var(--ink); font-size: 0.875rem; font-weight: 700; }
+.tab { position: relative; flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center;
+       border-radius: 14px; text-decoration: none; color: var(--ink); }
 .tab.active { background: var(--tint); color: var(--link); }
-.tab .badge { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px;
-              background: var(--badge); color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
+.tab .badge { position: absolute; top: 5px; left: calc(50% + 11px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+              border-radius: 9px; background: var(--badge); color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
+.tab.active .badge { background: var(--accent); }   /* already practising: no red alarm */
+/* line icons: menu, settings, practice */
+.ico { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* iOS 26+ looks for a fixed, full-width, opaque box taller than 10px at the top edge (see base.html) */
 .top-fill { position: fixed; top: 0; left: 0; right: 0; z-index: 20;
@@ -218,14 +223,49 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .status-box h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .status-box .hint { margin: 4px 0 0; }
 
-/* ---- practice ---- */
-.ex-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ex-head .prog { margin-top: 0; }
-.ex-head .hint { margin: 0; }
-.ex-ru { margin: 4px 0 16px; font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
+/* ---- practice: the page fills the screen down to the menu ---- */
+.practice-main { display: flex; flex-direction: column; box-sizing: border-box; min-height: 100dvh; width: 100%;
+                 padding-bottom: calc(var(--tabbar-h) - 10px + max(10px, env(safe-area-inset-bottom))); }
+.practice { flex: 1; display: flex; flex-direction: column; padding-top: 24px; }
+.practice .prog { margin: 0; }
+.practice .prog-bar { flex: 1; }
+.practice .prog-bar i { flex: 1; }
+.ex-ru { margin: 20px 0 24px; font-size: 1.875rem; font-weight: 700; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+.ask { flex: 1; display: flex; flex-direction: column; }
+/* buttons stay at the bottom while tiles move; a long exercise pushes them down */
+.ex-actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding: 16px 0 8px; }
+.ex-row { display: flex; gap: 10px; }
+.ex-row .btn { flex: 1; }
+.ex-row .btn, .result .btn { min-height: 52px; margin: 0; border-radius: 14px; font-size: 1.0625rem; font-weight: 700; }
+.mode-btn { flex: none; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0;
+            border: 0; border-radius: 14px; background: var(--tint); color: var(--link); cursor: pointer; touch-action: manipulation; }
+.mode-btn .to-tiles, .mode-btn.is-say .to-say { display: none; }
+.mode-btn.is-say .to-tiles { display: block; }
+.text-btn { align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--muted);
+            font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+
+/* result: a tinted field from the Russian sentence to the menu, edge to edge */
+.result { flex: 1; display: flex; flex-direction: column; margin: 0 -16px; padding: 24px 16px 60px; background: var(--track); }
+.result.ok { background: var(--res-ok); }
+.result.bad { background: var(--res-bad); }
+.result p { margin: 0; }
+.result-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-bottom: 24px; }
+.verdict { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.25rem; }
+.ok .verdict { color: var(--ok); margin-bottom: -12px; }
+.bad .verdict { color: var(--bad); }
+.verdict .ico { width: 26px; height: 26px; }
+.ok .v-bad, .bad .v-ok { display: none; }
+.r-label { color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.given { font-size: 1.25rem; }
+.given s { color: var(--bad); font-weight: 700; }
+.right { font-size: 1.625rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.ok .right { font-size: 1.875rem; }
+#next.wait { opacity: .6; }
+
 .tiles { display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
-.answer-line { min-height: 60px; padding: 8px 0; margin-bottom: 8px; border-bottom: 1px solid var(--edge); align-content: flex-start; }
-#bank { min-height: 60px; margin-top: 12px; }
+/* room for two rows, so the words below do not jump while the answer grows */
+.answer-line { min-height: 98px; padding-bottom: 16px; border-bottom: 1px solid var(--edge); }
+#bank { margin-top: 24px; }
 .tile { min-height: 44px; padding: 0 14px; font: inherit; font-size: 1.05rem; color: var(--ink);
         background: var(--field); border: 2px solid var(--edge); border-radius: 12px;
         cursor: pointer; touch-action: manipulation;
@@ -236,29 +276,10 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 .tile.dragging { opacity: .3; }
 .tile.ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .95;
               box-shadow: 0 6px 14px rgba(0, 0, 0, .25); scale: 1.05; }
-.tile.ok { background: var(--ok-bg); border-color: var(--ok-edge); }
-.tile.bad { background: var(--bad-bg); border-color: var(--bad-edge); }
-.tile:disabled { cursor: default; color: var(--ink); }
-/* the exercise fills the screen, so the Tiles / Say it switch sits at the very bottom */
-.practice { display: flex; flex-direction: column;
-            min-height: calc(100dvh - var(--tabbar-h) - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-.practice .ex-head { margin-top: 24px; }   /* air above the top line */
-#mode { margin: 0; }
-/* buttons stay at the bottom (above the switch) while tiles move; a long exercise pushes them down */
-.practice #buttons, .practice #next { margin-top: auto; margin-bottom: 16px; }
-.practice .feedback { margin-bottom: 16px; }
-.practice .ex-ru { margin-top: 20px; }   /* air under "Translate into English" and the progress */
 .say-input { display: block; width: 100%; box-sizing: border-box; min-height: 96px; padding: 12px; resize: none;
              font: inherit; font-size: 1.1rem; color: var(--ink);   /* 16px or more: iOS does not zoom the page */
              background: var(--field); border: 1.5px solid var(--edge); border-radius: 12px; }
 .say-input:focus { outline: none; }
-.say-input.ok { background: var(--ok-bg); border-color: var(--ok-edge); }
-.say-input.bad { background: var(--bad-bg); border-color: var(--bad-edge); }
-.feedback { margin: 12px 0 0; }
-.fb-title { margin: 0; font-size: 1.15rem; font-weight: 700; }
-.fb-title.ok { color: var(--ok); }
-.fb-title.bad { color: var(--bad); }
-.fb-sentence { margin: 4px 0; font-size: 1.1rem; }
 [hidden] { display: none !important; }
 
 /* "Reduce Motion": no press animations; the spinner just turns slower */
@@ -267,6 +288,7 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
   .spinner { animation-duration: 2.4s; }
 }
 
+.icon-link:focus-visible, .mode-btn:focus-visible, .text-btn:focus-visible,
 .btn:focus-visible, .tab:focus-visible, .tile:focus-visible, .seg a:focus-visible, .seg button:focus-visible,
 .cards a:focus-visible, .back:focus-visible, .open:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 .search:focus, .say-input:focus { border-color: var(--link); }
@@ -277,6 +299,9 @@ main { padding: 16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bott
 @media (prefers-contrast: more) { .level { outline: 1.5px solid var(--ink); } }
 
 /* ---- search page (as in the mockup) ---- */
+.page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.page-head .page-title { margin: 0; }
+.icon-link { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -10px; border-radius: 12px; }
 .search-page { display: flex; flex-direction: column;
                min-height: calc(100dvh - var(--tabbar-h) - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 .page-title { margin: 0 0 16px; font-size: 1.625rem; font-weight: 800; }
