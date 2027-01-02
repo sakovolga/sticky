@@ -1,8 +1,12 @@
 <article class="sticky card {{ card.level|color }}">
+  <!-- level tag | word with transcription under it | speaker pinned to the right -->
   <div class="card-head">
-  <small class="level">{{ card.level or "" }}</small>
-  <h3>{{ card.word }}{% if card.phonetic %} <small>{{ card.phonetic }}</small>{% endif %}
-    {% set speak_text = card.word %}{% include "_speak.html" %}</h3>
+    <small class="level">{{ card.level or "" }}</small>
+    <div class="card-title">
+      <h3{% if card.word|length > 16 %} class="xlong"{% elif card.word|length > 12 %} class="long"{% endif %}>{{ card.word }}</h3>
+      {% if card.phonetic %}<p class="phonetic">{{ card.phonetic }}</p>{% endif %}
+    </div>
+    {% set speak_text = card.word %}{% include "_speak.html" %}
   </div>
   {% if card.translation %}<p class="translation">{{ card.translation }}</p>{% endif %}
   {% for m in card.meanings %}
